@@ -270,6 +270,10 @@ document.getElementById("completeCityStage").addEventListener("click", async eve
             method: "POST",
         });
         const result = await response.json();
+        if (response.status === 401 && result.auth_required) {
+            document.dispatchEvent(new CustomEvent("auth:required"));
+            throw new Error("");
+        }
         if (!response.ok || !result.success) {
             throw new Error(result.message || "This stage could not be completed.");
         }
@@ -302,6 +306,10 @@ cityDecorationWorld.addEventListener("click", async event => {
             body: JSON.stringify({ slot_id: spot.dataset.citySlot, decoration_id: decorationId }),
         });
         const result = await response.json();
+        if (response.status === 401 && result.auth_required) {
+            document.dispatchEvent(new CustomEvent("auth:required"));
+            throw new Error("");
+        }
         if (!response.ok || !result.success) {
             throw new Error(result.message || "Decoration could not be placed.");
         }

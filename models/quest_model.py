@@ -1,62 +1,35 @@
-
 from database.db import get_db
 
 
-def create_quest(task_text, category, required_pomodoros):
+def create_quest(task_text, category, required_pomodoros, user_data_id):
+    if user_data_id is None:
+        return None
     conn = get_db()
-
     try:
-        cursor = conn.execute(
-            """
-            INSERT INTO daily_quests (
-                task_text,
-                category,
-                required_pomodoros
-            )
-            VALUES (?, ?, ?)
-            """,
-            (task_text, category, required_pomodoros)
-        )
-
+        cur = conn.execute("INSERT INTO daily_quests (user_data_id, task_text, category, required_pomodoros) VALUES (?, ?, ?, ?)", (user_data_id, task_text, category, required_pomodoros))
         conn.commit()
-        return cursor.lastrowid
-
+        return cur.lastrowid
     finally:
         conn.close()
 
 
-def get_quests():
+def get_quests(user_data_id):
+    if user_data_id is None:
+        return []
     conn = get_db()
-
     try:
-        quests = conn.execute(
-            """
-            SELECT *
-            FROM daily_quests
-            ORDER BY id DESC
-            """
-        ).fetchall()
-
-        return [dict(quest) for quest in quests]
-
+        return [dict(row) for row in conn.execute("SELECT * FROM daily_quests WHERE user_data_id = ? ORDER BY id DESC", (user_data_id,)).fetchall()]
     finally:
         conn.close()
 
 
-def delete_quest(quest_id):
+def delete_quest(quest_id, user_data_id):
+    if user_data_id is None:
+        return False
     conn = get_db()
-
     try:
-        cursor = conn.execute(
-            """
-            DELETE FROM daily_quests
-            WHERE id = ?
-            """,
-            (quest_id,)
-        )
-
+        cur = conn.execute("DELETE FROM daily_quests WHERE id = ? AND user_data_id = ?", (quest_id, user_data_id))
         conn.commit()
-        return cursor.rowcount > 0
-
+        return cur.rowcount > 0
     finally:
         conn.close()

@@ -42,6 +42,49 @@ def init_db():
             )
         """)
 
+        
+
+        # Google OAuth account fields
+        user_columns = {
+            row["name"]
+            for row in conn.execute(
+                "PRAGMA table_info(users)"
+            ).fetchall()
+        }
+
+        if "google_sub" not in user_columns:
+            conn.execute(
+                "ALTER TABLE users ADD COLUMN google_sub TEXT"
+            )
+
+        if "email" not in user_columns:
+            conn.execute(
+                "ALTER TABLE users ADD COLUMN email TEXT"
+            )
+
+        if "display_name" not in user_columns:
+            conn.execute(
+                "ALTER TABLE users ADD COLUMN display_name TEXT"
+            )
+
+        if "avatar_url" not in user_columns:
+            conn.execute(
+                "ALTER TABLE users ADD COLUMN avatar_url TEXT"
+            )
+
+        # User-selected DisTracking avatar (separate from Google profile photo).
+        if "avatar_id" not in user_columns:
+            conn.execute(
+                "ALTER TABLE users ADD COLUMN avatar_id TEXT NOT NULL DEFAULT 'avatar-01'"
+            )
+
+        conn.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS
+            idx_users_google_sub
+            ON users(google_sub)
+        """)
+
+
         # Kullanıcı puanları ve Pomodoro bilgileri
         conn.execute("""
             CREATE TABLE IF NOT EXISTS user_data (
@@ -50,7 +93,6 @@ def init_db():
                 completed_sessions INTEGER NOT NULL DEFAULT 0
             )
         """)
-
         # Eski veritabanına user_id sütununu ekle
         columns = [
             row["name"]
@@ -199,6 +241,47 @@ def init_db():
             )
         """)
 
+        # Scope purchased buildings to their owner. Existing shared buildings
+        # are assigned to legacy user_data row 1, preserving their IDs and data.
+        building_columns = {
+            row["name"] for row in conn.execute("PRAGMA table_info(buildings)").fetchall()
+        }
+        building_sql_row = conn.execute(
+            "SELECT sql FROM sqlite_master WHERE type='table' AND name='buildings'"
+        ).fetchone()
+        building_sql = (building_sql_row["sql"] or "").upper() if building_sql_row else ""
+        normalized_building_sql = "".join(building_sql.split())
+        if "user_data_id" not in building_columns or "UNIQUE(USER_DATA_ID,BUILDING_TYPE)" not in normalized_building_sql:
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS buildings_user_scoped (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_data_id INTEGER NOT NULL,
+                    name TEXT NOT NULL,
+                    building_type TEXT NOT NULL,
+                    cost INTEGER NOT NULL,
+                    UNIQUE(user_data_id, building_type),
+                    FOREIGN KEY (user_data_id) REFERENCES user_data(id)
+                )
+            """)
+            if "user_data_id" in building_columns:
+                conn.execute("""
+                    INSERT OR IGNORE INTO buildings_user_scoped
+                        (id, user_data_id, name, building_type, cost)
+                    SELECT id, user_data_id, name, building_type, cost FROM buildings
+                """)
+            else:
+                conn.execute("""
+                    INSERT OR IGNORE INTO buildings_user_scoped
+                        (id, user_data_id, name, building_type, cost)
+                    SELECT id, 1, name, building_type, cost FROM buildings
+                """)
+            conn.execute("DROP TABLE buildings")
+            conn.execute("ALTER TABLE buildings_user_scoped RENAME TO buildings")
+        conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_buildings_user_data_id
+            ON buildings(user_data_id)
+        """)
+
         # Persistent quantities for newly purchased Market materials and tools.
         conn.execute("""
             CREATE TABLE IF NOT EXISTS market_inventory (
@@ -272,6 +355,12 @@ def init_db():
             )
         """)
 
+        # Assign historical task completion rows to legacy account 1.
+        task_completion_columns = {row["name"] for row in conn.execute("PRAGMA table_info(task_completions)").fetchall()}
+        if "user_data_id" not in task_completion_columns:
+            conn.execute("ALTER TABLE task_completions ADD COLUMN user_data_id INTEGER")
+        conn.execute("UPDATE task_completions SET user_data_id = 1 WHERE user_data_id IS NULL")
+
         # Preserve any historical duplicate completions before enforcing the
         # one-reward-per-task rule. The earliest row remains canonical.
         conn.execute("""
@@ -301,10 +390,13 @@ def init_db():
                   AND earlier.id < task_completions.id
             )
         """)
+        # Remove the previous global uniqueness rule; otherwise one account's
+        # completion would block every other account from earning the same task.
+        conn.execute("DROP INDEX IF EXISTS idx_task_completions_task_id")
         conn.execute("""
             CREATE UNIQUE INDEX IF NOT EXISTS
-            idx_task_completions_task_id
-            ON task_completions(task_id)
+            idx_task_completions_user_task
+            ON task_completions(user_data_id, task_id)
         """)
 
         # Günlük görevler
@@ -319,6 +411,13 @@ def init_db():
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             )
         """)
+
+        # Scope existing daily quests to legacy account 1; future quests are owner-specific.
+        quest_columns = {row["name"] for row in conn.execute("PRAGMA table_info(daily_quests)").fetchall()}
+        if "user_data_id" not in quest_columns:
+            conn.execute("ALTER TABLE daily_quests ADD COLUMN user_data_id INTEGER")
+        conn.execute("UPDATE daily_quests SET user_data_id = 1 WHERE user_data_id IS NULL")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_daily_quests_user ON daily_quests(user_data_id, id)")
 
         # Server-tracked focus and break timer sessions. Existing balances,
         # quests, and task completion records are left untouched.

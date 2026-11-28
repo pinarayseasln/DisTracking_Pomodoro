@@ -15,11 +15,15 @@ const cityOptions = {
     "Crystal Village": { image: "Cyristal_Village_HD.png", frame: "cyristal_village_transparent.png" },
     "Dark Thorn": { image: "Dark_Thorn_village_HD.png", frame: "dark_thorn_transparent.png" }
 };
-let activeCityName = "Green Valley";
+
+
+
 
 function cityAsset(filename) {
     return new URL(encodeURIComponent(filename), cityAssetBase).href;
 }
+
+let activeCityName = "Green Valley";
 
 function applyCity(name, { open = false, persist = false } = {}) {
     const city = cityOptions[name] ? name : "Green Valley";

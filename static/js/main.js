@@ -9,6 +9,7 @@ import "./themes.js";
 import "./completion-modal.js";
 import "./quests.js";
 import "./navigation.js";
+import "./auth-modal.js";
 import "./panel-actions.js";
 import "./market.js";
 
@@ -37,4 +38,24 @@ document.addEventListener("click", event => {
     // Hide market balance if it is visible
     const marketBalance = document.getElementById("marketBalance");
     if (marketBalance) marketBalance.hidden = true;
+});
+
+const focusMusicBtn = document.getElementById("focusMusicBtn");
+
+console.log("Focus Music Button:", focusMusicBtn);
+
+document.addEventListener("pomodoro:focus-mode", (event) => {
+    const active = event.detail.active;
+
+    focusMusicBtn.hidden = !active;
+
+    if (!active) {
+        document.body.classList.remove("music-popup-open");
+        focusMusicBtn.setAttribute("aria-expanded", "false");
+    }
+});
+
+focusMusicBtn.addEventListener("click", () => {
+    const isOpen = document.body.classList.toggle("music-popup-open");
+    focusMusicBtn.setAttribute("aria-expanded", String(isOpen));
 });

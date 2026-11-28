@@ -1,10 +1,11 @@
 from flask import Blueprint, jsonify, request
 from database.supabase_client import supabase
 from database.db import get_db
+from models.auth_helpers import get_current_user_data_id
+from models.dev_mode import DEV_MODE
 
 music_bp = Blueprint("music", __name__)
 
-USER_ID = 1
 
 PREVIEW_BUCKET = "music-preview"
 FULL_BUCKET = "music-full"
@@ -117,6 +118,9 @@ def get_music():
 
 @music_bp.route("/api/music/buy", methods=["POST"])
 def buy_music():
+    user_data_id = get_current_user_data_id()
+    if user_data_id is None:
+        return jsonify({"success": False, "auth_required": True, "message": "Please sign in first."}), 401
     conn = get_db()
 
     try:
@@ -149,7 +153,7 @@ def buy_music():
         existing = (
             supabase.table("purchased_tracks")
             .select("id")
-            .eq("user_id", USER_ID)
+            .eq("user_id", user_data_id)
             .eq("track_id", track_id)
             .execute()
         )
@@ -160,55 +164,53 @@ def buy_music():
                 "message": "You already own this track."
             }), 400
 
-        # Deduct points from SQLite
-        conn.execute("BEGIN IMMEDIATE")
+        # Developer Mode: grant the track without changing the real point balance.
+        # Normal mode: deduct points and refund them if Supabase registration fails.
+        if not DEV_MODE:
+            conn.execute("BEGIN IMMEDIATE")
+            result = conn.execute(
+                """
+                UPDATE user_data
+                SET points = points - ?
+                WHERE id = ? AND points >= ?
+                """,
+                (price, user_data_id, price)
+            )
 
-        result = conn.execute(
-            """
-            UPDATE user_data
-            SET points = points - ?
-            WHERE id = ? AND points >= ?
-            """,
-            (price, USER_ID, price)
-        )
+            if result.rowcount == 0:
+                conn.rollback()
+                return jsonify({
+                    "success": False,
+                    "message": "Not enough points."
+                }), 400
+            conn.commit()
 
-        if result.rowcount == 0:
-            conn.rollback()
-
-            return jsonify({
-                "success": False,
-                "message": "Not enough points."
-            }), 400
-
-        conn.commit()
-
-        # Register purchase in Supabase
         try:
             supabase.table("purchased_tracks").insert({
-                "user_id": USER_ID,
+                "user_id": user_data_id,
                 "track_id": track_id,
-                "price_paid": price
+                "price_paid": 0 if DEV_MODE else price
             }).execute()
-
         except Exception:
-            # Refund points if Supabase purchase registration fails
-            conn.execute(
-                "UPDATE user_data SET points = points + ? WHERE id = ?",
-                (price, USER_ID)
-            )
-            conn.commit()
+            if not DEV_MODE:
+                conn.execute(
+                    "UPDATE user_data SET points = points + ? WHERE id = ?",
+                    (price, user_data_id)
+                )
+                conn.commit()
             raise
 
         user = conn.execute(
             "SELECT points FROM user_data WHERE id = ?",
-            (USER_ID,)
+            (user_data_id,)
         ).fetchone()
 
         return jsonify({
             "success": True,
             "message": "Track purchased successfully.",
             "track_id": track_id,
-            "points": user["points"]
+            "points": user["points"],
+            "dev_mode": DEV_MODE
         }), 200
 
     except Exception as e:
@@ -230,11 +232,14 @@ def buy_music():
 
 @music_bp.route("/api/music/library", methods=["GET"])
 def get_music_library():
+    user_data_id = get_current_user_data_id()
+    if user_data_id is None:
+        return jsonify({"tracks": []}), 200
     try:
         purchases = (
             supabase.table("purchased_tracks")
             .select("track_id")
-            .eq("user_id", USER_ID)
+            .eq("user_id", user_data_id)
             .execute()
         )
 
@@ -282,11 +287,14 @@ def get_music_library():
 
 @music_bp.route("/api/music/favorites", methods=["GET"])
 def get_favorites():
+    user_data_id = get_current_user_data_id()
+    if user_data_id is None:
+        return jsonify({"favorites": []}), 200
     try:
         response = (
             supabase.table("favorites")
             .select("track_id")
-            .eq("user_id", USER_ID)
+            .eq("user_id", user_data_id)
             .execute()
         )
 
@@ -301,6 +309,9 @@ def get_favorites():
 
 @music_bp.route("/api/music/favorites/toggle", methods=["POST"])
 def toggle_favorite():
+    user_data_id = get_current_user_data_id()
+    if user_data_id is None:
+        return jsonify({"success": False, "auth_required": True, "message": "Please sign in first."}), 401
     try:
         payload = request.get_json(silent=True) or {}
         track_id = payload.get("track_id")
@@ -314,7 +325,7 @@ def toggle_favorite():
         owned = (
             supabase.table("purchased_tracks")
             .select("id")
-            .eq("user_id", USER_ID)
+            .eq("user_id", user_data_id)
             .eq("track_id", track_id)
             .execute()
         )
@@ -328,7 +339,7 @@ def toggle_favorite():
         existing = (
             supabase.table("favorites")
             .select("id")
-            .eq("user_id", USER_ID)
+            .eq("user_id", user_data_id)
             .eq("track_id", track_id)
             .execute()
         )
@@ -344,7 +355,7 @@ def toggle_favorite():
             }), 200
 
         supabase.table("favorites").insert({
-            "user_id": USER_ID,
+            "user_id": user_data_id,
             "track_id": track_id
         }).execute()
 
@@ -367,11 +378,14 @@ def toggle_favorite():
 
 @music_bp.route("/api/music/wishlist", methods=["GET"])
 def get_wishlist():
+    user_data_id = get_current_user_data_id()
+    if user_data_id is None:
+        return jsonify({"wishlist": []}), 200
     try:
         response = (
             supabase.table("wishlist")
             .select("track_id")
-            .eq("user_id", USER_ID)
+            .eq("user_id", user_data_id)
             .execute()
         )
 
@@ -386,6 +400,9 @@ def get_wishlist():
 
 @music_bp.route("/api/music/wishlist/toggle", methods=["POST"])
 def toggle_wishlist():
+    user_data_id = get_current_user_data_id()
+    if user_data_id is None:
+        return jsonify({"success": False, "auth_required": True, "message": "Please sign in first."}), 401
     try:
         payload = request.get_json(silent=True) or {}
         track_id = payload.get("track_id")
@@ -399,7 +416,7 @@ def toggle_wishlist():
         existing = (
             supabase.table("wishlist")
             .select("id")
-            .eq("user_id", USER_ID)
+            .eq("user_id", user_data_id)
             .eq("track_id", track_id)
             .execute()
         )
@@ -415,7 +432,7 @@ def toggle_wishlist():
             }), 200
 
         supabase.table("wishlist").insert({
-            "user_id": USER_ID,
+            "user_id": user_data_id,
             "track_id": track_id
         }).execute()
 

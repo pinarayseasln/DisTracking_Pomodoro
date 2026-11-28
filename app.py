@@ -1,7 +1,12 @@
 
 import importlib
+import os
 
+from dotenv import load_dotenv
 from database.db import init_db
+from extensions import oauth
+
+load_dotenv()
 
 try:
     Flask = importlib.import_module("flask").Flask
@@ -18,10 +23,38 @@ from routes.tasks import tasks_bp
 from routes.challenge import challenge_bp
 from routes.city import city_bp
 from routes.music import music_bp
+from routes.auth import auth_bp
+from routes.friends import friends_bp
 
 
 app = Flask(__name__)
 
+# Flask session security
+app.config["SECRET_KEY"] = os.getenv("FLASK_SECRET_KEY")
+
+if not app.config["SECRET_KEY"]:
+    raise RuntimeError("FLASK_SECRET_KEY is missing from .env")
+
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=os.getenv("SESSION_COOKIE_SECURE", "0").lower() in {"1", "true", "yes"},
+    PERMANENT_SESSION_LIFETIME=60 * 60 * 24 * 30,
+)
+
+oauth.init_app(app)
+
+oauth.register(
+    name="google",
+    client_id=os.getenv("GOOGLE_CLIENT_ID"),
+    client_secret=os.getenv("GOOGLE_CLIENT_SECRET"),
+    server_metadata_url=(
+        "https://accounts.google.com/.well-known/openid-configuration"
+    ),
+    client_kwargs={"scope": "openid email profile"},
+)
+
+# Existing application routes
 app.register_blueprint(home_bp)
 app.register_blueprint(pomodoro_bp)
 app.register_blueprint(user_bp)
@@ -30,10 +63,11 @@ app.register_blueprint(tasks_bp)
 app.register_blueprint(challenge_bp)
 app.register_blueprint(city_bp)
 app.register_blueprint(music_bp)
+app.register_blueprint(auth_bp)
+app.register_blueprint(friends_bp)
 
-# Initialize the schema for Flask CLI and WSGI launches as well as direct runs.
+# Database initialization
 init_db()
 
-
-if __name__ == '__main__':
+if __name__ == "__main__":
     app.run(debug=True)

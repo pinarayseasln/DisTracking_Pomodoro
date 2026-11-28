@@ -52,6 +52,17 @@ document.querySelector('.timer').style.setProperty('--progress', percent);
 
     function applySession(session) {
         timerSession = session;
+
+        const isFocusMode =
+        session?.mode === "focus" &&
+        session?.status === "running";
+
+        document.body.classList.toggle("focus-mode", isFocusMode);
+
+        document.dispatchEvent(new CustomEvent("pomodoro:focus-mode", {
+        detail: { active: isFocusMode }
+        }));
+
         if (!session) return;
         currentMode = session.mode;
         modeButtons.forEach(button => button.classList.toggle("selected", button.dataset.mode === currentMode));
@@ -117,6 +128,11 @@ document.querySelector('.timer').style.setProperty('--progress', percent);
             const data = await apiPost("/api/pomodoro/complete", { session_id: completedSession.id });
             timerSession = null;
             sessionAnchorMs = null;
+            document.body.classList.remove("focus-mode");
+
+            document.dispatchEvent(new CustomEvent ("pomodoro:focus-mode", {
+            detail: { active: false }
+             }));
             timerNotice.hidden = true;
             playCompletionSound();
 
@@ -168,6 +184,11 @@ document.querySelector('.timer').style.setProperty('--progress', percent);
         remainingSeconds = durations[currentMode];
         totalSeconds = remainingSeconds;
         updateDisplay();
+        document.body.classList.remove("focus-mode");
+
+        document.dispatchEvent(new CustomEvent     ("pomodoro:focus-mode", {
+        detail: { active: false }
+        }));
         document.querySelector('.timer').style.setProperty('--progress', 100);
     }
 

@@ -42,6 +42,16 @@ navButtons.forEach(button => {
     button.addEventListener("click", () => {
         const panelName = button.dataset.panel;
 
+       
+
+          // Focus Mode: To-do dışında panelleri kilitle
+        if (
+            document.body.classList.contains("focus-mode") &&
+            panelName !== "todo"
+        ) {
+            return;
+        }
+
         if (isActivePanel(panelName)) {
             setPanelVisible(false);
             clearActivePanel();
@@ -50,6 +60,14 @@ navButtons.forEach(button => {
 
         const panel = panelInfo[panelName];
         activatePanel(panelName, panel);
+
+                // Focus Mode: To-do dışında panelleri kilitle
+        if (
+            document.body.classList.contains("focus-mode") &&
+            panelName !== "todo"
+        ) {
+            return;
+        }
 
         document.dispatchEvent(new CustomEvent("navigation:panel-open", {
             detail: { panelName, panel }
@@ -61,4 +79,11 @@ navButtons.forEach(button => {
 closeTopPanel.addEventListener("click", () => {
     setPanelVisible(false);
     clearActivePanel();
+});
+
+document.addEventListener("pomodoro:focus-mode", (event) => {
+    if (event.detail.active) {
+        setPanelVisible(false);
+        clearActivePanel();
+    }
 });

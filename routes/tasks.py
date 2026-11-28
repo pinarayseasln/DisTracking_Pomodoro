@@ -8,6 +8,7 @@ from models.quest_model import (
 )
 
 from models.task_model import complete_task as complete_task_model
+from models.auth_helpers import get_current_user_data_id, auth_required_response
 
 from task_library import CATEGORIES, get_catalog, get_task
 from task_strategies import TaskRecommendationContext
@@ -19,6 +20,9 @@ tasks_bp = Blueprint("tasks", __name__)
 # Daily Quest oluştur
 @tasks_bp.route('/api/quests', methods=['POST'])
 def create_quest():
+    user_data_id = get_current_user_data_id()
+    if user_data_id is None:
+        return auth_required_response()
     payload = request.get_json(silent=True) or {}
 
     task_text = payload.get("task_text", "").strip()
@@ -47,7 +51,8 @@ def create_quest():
     quest_id = create_quest_model(
         task_text,
         category,
-        required_pomodoros
+        required_pomodoros,
+        user_data_id
     )
 
     return jsonify({
@@ -59,7 +64,10 @@ def create_quest():
 # Daily Quest listesini getir
 @tasks_bp.route('/api/quests', methods=['GET'])
 def get_quests():
-    quests = get_quests_model()
+    user_data_id = get_current_user_data_id()
+    if user_data_id is None:
+        return jsonify({"success": True, "quests": []})
+    quests = get_quests_model(user_data_id)
 
     return jsonify({
         "success": True,
@@ -70,7 +78,10 @@ def get_quests():
 # Daily Quest sil
 @tasks_bp.route('/api/quests/<int:quest_id>', methods=['DELETE'])
 def delete_quest(quest_id):
-    deleted = delete_quest_model(quest_id)
+    user_data_id = get_current_user_data_id()
+    if user_data_id is None:
+        return auth_required_response()
+    deleted = delete_quest_model(quest_id, user_data_id)
 
     if not deleted:
         return jsonify({
@@ -158,6 +169,9 @@ def recommend_task():
 # Görevi tamamla
 @tasks_bp.route('/api/tasks/complete', methods=['POST'])
 def complete_task():
+    user_data_id = get_current_user_data_id()
+    if user_data_id is None:
+        return auth_required_response()
     payload = request.get_json(silent=True) or {}
 
     task = get_task(payload.get("task_id"))
@@ -168,6 +182,6 @@ def complete_task():
             "error": "Task not found."
         }), 404
 
-    result, status_code = complete_task_model(task)
+    result, status_code = complete_task_model(task, user_data_id)
 
     return jsonify(result), status_code

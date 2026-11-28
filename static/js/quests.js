@@ -136,6 +136,10 @@ function renderQuests() {
                     // Use the fallback below when the server response is not JSON.
                 }
 
+                if (response.status === 401 && data?.auth_required) {
+                    document.dispatchEvent(new CustomEvent("auth:required"));
+                    return;
+                }
                 if (!response.ok || !data?.success) {
                     alert(data?.error || data?.message || failureMessage);
                     return;
@@ -196,8 +200,12 @@ topPanelContent.addEventListener("submit", async (event) => {
 
         const data = await response.json();
 
+        if (response.status === 401 && data.auth_required) {
+            document.dispatchEvent(new CustomEvent("auth:required"));
+            return;
+        }
         if (!response.ok || !data.success) {
-            throw new Error(data.error || "Quest could not be created.");
+            throw new Error(data.error || data.message || "Quest could not be created.");
         }
 
         event.target.reset();

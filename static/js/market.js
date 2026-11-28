@@ -741,6 +741,9 @@ if (favoriteButton && event.currentTarget.contains(favoriteButton)) {
         });
 
         const result = await response.json();
+        if (response.status === 401 && result.auth_required) {
+            document.dispatchEvent(new CustomEvent("auth:required"));
+        }
 
         if (!response.ok || !result.success) {
             throw new Error(result.message || "Favorite update failed.");
@@ -857,6 +860,9 @@ if (wishlistButton && event.currentTarget.contains(wishlistButton)) {
         });
 
         const result = await response.json();
+        if (response.status === 401 && result.auth_required) {
+            document.dispatchEvent(new CustomEvent("auth:required"));
+        }
 
         if (!response.ok || !result.success) {
             throw new Error(result.message || "Wishlist update failed.");
@@ -917,6 +923,9 @@ if (removeWishlistButton && event.currentTarget.contains(removeWishlistButton)) 
         });
 
         const result = await response.json();
+        if (response.status === 401 && result.auth_required) {
+            document.dispatchEvent(new CustomEvent("auth:required"));
+        }
 
         if (!response.ok || !result.success) {
             throw new Error(result.message || "Could not remove track.");
@@ -953,6 +962,9 @@ if (removeWishlistButton && event.currentTarget.contains(removeWishlistButton)) 
             });
 
             const result = await response.json();
+        if (response.status === 401 && result.auth_required) {
+            document.dispatchEvent(new CustomEvent("auth:required"));
+        }
             if (!response.ok || !result.success) {
                 throw new Error(result.message || "Music purchase failed.");
             }
@@ -992,6 +1004,13 @@ if (removeWishlistButton && event.currentTarget.contains(removeWishlistButton)) 
                 body: JSON.stringify({ item_id: itemButton.dataset.buyMarketItem }),
             });
             const result = await response.json();
+        if (response.status === 401 && result.auth_required) {
+            document.dispatchEvent(new CustomEvent("auth:required"));
+        }
+            if (response.status === 401 && result.auth_required) {
+                document.dispatchEvent(new CustomEvent("auth:required"));
+                throw new Error("Please sign in to purchase items.");
+            }
             if (!response.ok || !result.success) {
                 throw new Error(result.message || "Purchase failed.");
             }
@@ -1033,7 +1052,13 @@ if (removeWishlistButton && event.currentTarget.contains(removeWishlistButton)) 
             body: JSON.stringify({ building_type: buildingButton.dataset.buyBuilding }),
         });
         const result = await response.json();
-
+        if (response.status === 401 && result.auth_required) {
+            document.dispatchEvent(new CustomEvent("auth:required"));
+        }
+        if (response.status === 401 && result.auth_required) {
+            document.dispatchEvent(new CustomEvent("auth:required"));
+            throw new Error("Please sign in to purchase buildings.");
+        }
         if (!response.ok || !result.success) {
             throw new Error(result.message || "Purchase failed.");
         }
@@ -1114,6 +1139,9 @@ if (playButton) {
         });
 
         const result = await response.json();
+        if (response.status === 401 && result.auth_required) {
+            document.dispatchEvent(new CustomEvent("auth:required"));
+        }
 
            if (!response.ok || !result.success) {
             throw new Error(result.message || "Favorite update failed.");

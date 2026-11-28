@@ -45,9 +45,29 @@ def _valid_city(city_id):
     return city_id == GREEN_VALLEY_ID
 
 
-def get_city_state(city_id, user_data_id=1):
+def get_city_state(city_id, user_data_id=None):
     if not _valid_city(city_id):
         return None
+
+    if user_data_id is None:
+        return {
+            "city_id": city_id,
+            "stage": 0,
+            "stages": len(REBUILD_STAGES),
+            "completed_tasks": [],
+            "inventory": {},
+            "decorations": [],
+            "slots": {
+                slot_id: {"label": slot["label"], "x": slot["x"], "y": slot["y"]}
+                for slot_id, slot in DECORATION_SLOTS.items()
+            },
+            "current_task": {
+                "task_id": REBUILD_STAGES[0]["task_id"],
+                "name": REBUILD_STAGES[0]["name"],
+                "requirements": REBUILD_STAGES[0]["requirements"],
+                "tools": REBUILD_STAGES[0]["tools"],
+            },
+        }
 
     conn = get_db()
     try:
@@ -99,7 +119,9 @@ def get_city_state(city_id, user_data_id=1):
         conn.close()
 
 
-def complete_city_stage(city_id, user_data_id=1):
+def complete_city_stage(city_id, user_data_id):
+    if user_data_id is None:
+        return {"success": False, "auth_required": True, "message": "Please sign in to save city progress."}, 401
     if not _valid_city(city_id):
         return {"success": False, "message": "This city is not available yet."}, 404
 
@@ -175,7 +197,9 @@ def complete_city_stage(city_id, user_data_id=1):
         conn.close()
 
 
-def place_city_decoration(city_id, slot_id, decoration_id, user_data_id=1):
+def place_city_decoration(city_id, slot_id, decoration_id, user_data_id):
+    if user_data_id is None:
+        return {"success": False, "auth_required": True, "message": "Please sign in to decorate your city."}, 401
     if not _valid_city(city_id):
         return {"success": False, "message": "This city is not available yet."}, 404
     if slot_id not in DECORATION_SLOTS:

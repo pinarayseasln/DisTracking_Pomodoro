@@ -80,7 +80,19 @@ MARKET_ITEMS = {
 }
 
 
-def get_market_inventory(user_data_id=1):
+def get_market_inventory(user_data_id=None):
+    if user_data_id is None:
+        return [
+            {
+                "item_id": item_id,
+                **item,
+                "unique": item.get("unique", False),
+                "unlocked": item["group"] != "Decorations",
+                "quantity": 0,
+            }
+            for item_id, item in MARKET_ITEMS.items()
+        ]
+
     conn = get_db()
     try:
         progress = conn.execute(
@@ -110,7 +122,9 @@ def get_market_inventory(user_data_id=1):
         conn.close()
 
 
-def buy_market_item(item_id, user_data_id=1):
+def buy_market_item(item_id, user_data_id):
+    if user_data_id is None:
+        return {"success": False, "auth_required": True, "message": "Please sign in to use this feature."}, 401
     item = MARKET_ITEMS.get(item_id)
     if item is None:
         return {"success": False, "message": "Invalid Market item."}, 404
