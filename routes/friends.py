@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, request, session
 from database.db import get_db
 from models.auth_helpers import get_current_user_id
+from models.achievement_model import award_achievement
 
 friends_bp = Blueprint("friends", __name__)
 
@@ -131,12 +132,51 @@ def respond_friend_request(request_id):
         row = conn.execute("SELECT id FROM friendships WHERE id = ? AND receiver_id = ? AND status = 'pending'", (request_id, user_id)).fetchone()
         if row is None:
             return jsonify({"success": False, "message": "Friend request not found."}), 404
+        
+        new_achievements = []
+        
+        new_achievements = []
+
         if action == "accept":
-            conn.execute("UPDATE friendships SET status = 'accepted' WHERE id = ?", (request_id,))
+            conn.execute(
+               "UPDATE friendships SET status = 'accepted' WHERE id = ?",
+              (request_id,)
+            )
+
+            user_data = conn.execute(
+               "SELECT id FROM user_data WHERE user_id = ? LIMIT 1",
+               (user_id,)
+            ).fetchone()
+
+            if user_data:
+               user_data_id = user_data["id"]
+
+               friend_count = conn.execute("""
+                  SELECT COUNT(*) AS total
+                  FROM friendships
+                  WHERE status = 'accepted'
+                  AND (sender_id = ? OR receiver_id = ?)
+                  """, (user_id, user_id)).fetchone()["total"]
+
+               if friend_count == 1:
+                    if award_achievement(conn, user_data_id, "pathfinder"):
+                      new_achievements.append("pathfinder")
+
         else:
-            conn.execute("DELETE FROM friendships WHERE id = ?", (request_id,))
+             conn.execute(
+                 "DELETE FROM friendships WHERE id = ?",
+                 (request_id,)
+             )
+
         conn.commit()
-        return jsonify({"success": True})
+
+     
+        return jsonify({
+             "success": True,
+             "new_achievements": new_achievements
+        })
+        
+        
     except Exception:
         conn.rollback()
         raise

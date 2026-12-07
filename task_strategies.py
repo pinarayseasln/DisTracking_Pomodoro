@@ -21,8 +21,18 @@ class CategoryStrategy(TaskRecommendationStrategy):
     def recommend(self, max_duration=5, exclude_ids=None):
         exclude_ids = set(exclude_ids or [])
         category_tasks = [task for task in TASKS if task["category"] == self.category_id]
-        duration_matches = [task for task in category_tasks if task["duration"] <= max_duration]
-        candidates = duration_matches
+        duration_matches = [
+           task for task in category_tasks
+           if task["duration"] <= max_duration
+        ]
+
+        # Prefer playable tasks when a category has interactive games.
+        playable_matches = [
+            task for task in duration_matches
+            if task.get("game_type")
+        ]
+
+        candidates = playable_matches or duration_matches
         if not candidates:
             return None
         fresh_candidates = [task for task in candidates if task["id"] not in exclude_ids]

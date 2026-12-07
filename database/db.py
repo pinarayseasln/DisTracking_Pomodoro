@@ -77,6 +77,20 @@ def init_db():
             conn.execute(
                 "ALTER TABLE users ADD COLUMN avatar_id TEXT NOT NULL DEFAULT 'avatar-01'"
             )
+            
+        if "left_emblem" not in user_columns:
+                 conn.execute("""
+                     ALTER TABLE users
+                     ADD COLUMN left_emblem TEXT NOT NULL
+                     DEFAULT ''
+                  """)
+
+        if "right_emblem" not in user_columns:
+                  conn.execute("""
+                     ALTER TABLE users
+                     ADD COLUMN right_emblem TEXT NOT NULL
+                     DEFAULT ''
+                   """)
 
         conn.execute("""
             CREATE UNIQUE INDEX IF NOT EXISTS
@@ -301,6 +315,16 @@ def init_db():
                 FOREIGN KEY (user_data_id) REFERENCES user_data(id)
             )
         """)
+                # Account-owned themes
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS user_themes (
+                user_data_id INTEGER NOT NULL,
+                theme_id TEXT NOT NULL,
+                purchased_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (user_data_id, theme_id),
+                FOREIGN KEY (user_data_id) REFERENCES user_data(id)
+            )
+        """)
         conn.execute("""
             INSERT OR IGNORE INTO user_inventory (user_data_id, item_id, quantity)
             SELECT 1,
@@ -315,12 +339,45 @@ def init_db():
             CREATE TABLE IF NOT EXISTS city_rebuild_progress (
                 user_data_id INTEGER NOT NULL,
                 city_id TEXT NOT NULL,
-                stage INTEGER NOT NULL DEFAULT 0 CHECK(stage BETWEEN 0 AND 3),
+                stage INTEGER NOT NULL DEFAULT 0 CHECK(stage BETWEEN 0 AND 11),
                 updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 PRIMARY KEY (user_data_id, city_id),
                 FOREIGN KEY (user_data_id) REFERENCES user_data(id)
             )
         """)
+        table_info = conn.execute("""
+            SELECT sql
+            FROM sqlite_master
+            WHERE type = 'table'
+            AND name = 'city_rebuild_progress'
+        """).fetchone()
+
+        if table_info and "BETWEEN 0 AND 3" in table_info[0]:
+            conn.execute("""
+                CREATE TABLE city_rebuild_progress_new (
+                    user_data_id INTEGER NOT NULL,
+                    city_id TEXT NOT NULL,
+                    stage INTEGER NOT NULL DEFAULT 0
+                        CHECK(stage BETWEEN 0 AND 11),
+                    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    PRIMARY KEY (user_data_id, city_id),
+                    FOREIGN KEY (user_data_id) REFERENCES user_data(id)
+                )
+            """)
+
+            conn.execute("""
+                INSERT INTO city_rebuild_progress_new
+                    (user_data_id, city_id, stage, updated_at)
+                SELECT user_data_id, city_id, stage, updated_at
+                FROM city_rebuild_progress
+            """)
+
+            conn.execute("DROP TABLE city_rebuild_progress")
+
+            conn.execute("""
+                ALTER TABLE city_rebuild_progress_new
+                RENAME TO city_rebuild_progress
+            """)
         conn.execute("""
             CREATE TABLE IF NOT EXISTS city_rebuild_tasks (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -406,11 +463,31 @@ def init_db():
                 task_text TEXT NOT NULL,
                 category TEXT NOT NULL,
                 required_pomodoros INTEGER NOT NULL,
+                focus_duration INTEGER NOT NULL DEFAULT 25,
                 completed_pomodoros INTEGER NOT NULL DEFAULT 0,
                 reward_claimed INTEGER NOT NULL DEFAULT 0,
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             )
         """)
+        
+        quest_columns = {
+             row["name"]
+             for row in conn.execute(
+               "PRAGMA table_info(daily_quests)"
+             ).fetchall()
+        }
+
+        if "focus_duration" not in quest_columns:
+            conn.execute("""
+                ALTER TABLE daily_quests
+                ADD COLUMN focus_duration INTEGER NOT NULL DEFAULT 25
+            """)
+            
+        if "is_completed" not in  quest_columns:
+             conn.execute("""
+                ALTER TABLE daily_quests
+                ADD COLUMN is_completed INTEGER NOT NULL DEFAULT 0
+            """)
 
         # Scope existing daily quests to legacy account 1; future quests are owner-specific.
         quest_columns = {row["name"] for row in conn.execute("PRAGMA table_info(daily_quests)").fetchall()}
@@ -436,6 +513,24 @@ def init_db():
                 completed_at REAL
             )
         """)
+        
+        # User achievements
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS user_achievements (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_data_id INTEGER NOT NULL,
+                achievement_id TEXT NOT NULL,
+                earned_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+                UNIQUE(user_data_id, achievement_id),
+
+                FOREIGN KEY (user_data_id)
+                    REFERENCES user_data(id)
+                    ON DELETE CASCADE
+            )
+        """)
+
+        
         conn.execute("""
             CREATE UNIQUE INDEX IF NOT EXISTS idx_pomodoro_one_active_session
             ON pomodoro_sessions(user_data_id)

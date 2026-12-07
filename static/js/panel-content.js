@@ -70,12 +70,280 @@ const profileAvatarPath = (id) => {
 
 const topPanelContent = document.getElementById("topPanelContent");
 
-document.addEventListener("navigation:panel-open", (event) => {
+// =====================================
+// ACHIEVEMENT UNLOCK ANIMATION
+// =====================================
+
+const achievementStyle = document.createElement("style");
+
+achievementStyle.textContent = `
+.achievement-unlock-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 5, 9, 0.88);
+    backdrop-filter: blur(9px);
+    opacity: 0;
+    transition: opacity .35s ease;
+}
+
+.achievement-unlock-overlay.visible {
+    opacity: 1;
+}
+
+.achievement-unlock-card {
+    position: relative;
+    width: min(440px, 90vw);
+    padding: 38px 30px;
+    text-align: center;
+    color: #f8ead0;
+    background: linear-gradient(145deg, #29231e, #111116 70%);
+    border: 1px solid rgba(218, 177, 99, .65);
+    border-radius: 22px;
+    box-shadow: 0 0 70px rgba(218, 177, 99, .18);
+    transform: scale(.75) translateY(35px);
+    transition: transform .55s cubic-bezier(.2,.8,.2,1);
+    overflow: hidden;
+}
+
+.achievement-unlock-overlay.visible .achievement-unlock-card {
+    transform: scale(1) translateY(0);
+}
+
+.achievement-unlock-label {
+    color: #e4bd75;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 4px;
+    margin-bottom: 22px;
+}
+
+.achievement-unlock-image-wrap {
+    position: relative;
+    width: 180px;
+    height: 180px;
+    margin: 0 auto 20px;
+    display: grid;
+    place-items: center;
+}
+
+.achievement-unlock-glow {
+    position: absolute;
+    inset: 12px;
+    border-radius: 50%;
+    background: rgba(226, 180, 92, .2);
+    filter: blur(28px);
+    animation: achievementGlow 2s ease-in-out infinite alternate;
+}
+
+.achievement-unlock-image {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0;
+    transform: scale(.35) rotate(-18deg);
+    animation: achievementReveal .8s .15s forwards cubic-bezier(.2,.8,.2,1);
+    filter: drop-shadow(0 0 18px rgba(232, 190, 105, .5));
+}
+
+.achievement-unlock-title {
+    color: #f1d294;
+    font-family: inherit;
+    font-size: 30px;
+    margin: 8px 0;
+}
+
+.achievement-unlock-description {
+    color: #c6bba9;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 10px auto 24px;
+    max-width: 300px;
+}
+
+.achievement-unlock-button {
+    border: 1px solid #d5ad69;
+    border-radius: 30px;
+    padding: 11px 34px;
+    color: #211a12;
+    background: linear-gradient(135deg, #f0d49a, #bd8b43);
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform .2s, filter .2s;
+}
+
+.achievement-unlock-button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.12);
+}
+
+.achievement-unlock-spark {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #f5d58d;
+    box-shadow: 0 0 12px #f5d58d;
+    animation: achievementSpark 2.5s infinite ease-in-out;
+}
+
+@keyframes achievementReveal {
+    0% { opacity: 0; transform: scale(.35) rotate(-18deg); }
+    70% { opacity: 1; transform: scale(1.12) rotate(5deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+@keyframes achievementGlow {
+    from { transform: scale(.8); opacity: .5; }
+    to { transform: scale(1.25); opacity: 1; }
+}
+
+@keyframes achievementSpark {
+    0%, 100% { opacity: 0; transform: translateY(15px) scale(.4); }
+    50% { opacity: 1; transform: translateY(-15px) scale(1.3); }
+}
+
+@media (max-width: 480px) {
+    .achievement-unlock-card {
+        padding: 30px 20px;
+    }
+    .achievement-unlock-title {
+        font-size: 25px;
+    }
+}
+`;
+
+document.head.appendChild(achievementStyle);
+
+let achievementQueue = [];
+let achievementShowing = false;
+
+async function showAchievementUnlocked(achievement) {
+  if (!achievement) return;
+
+  let item = achievement;
+
+  // If only an achievement ID was supplied, retrieve its details.
+  if (typeof achievement === "string") {
+    try {
+      const response = await fetch("/api/achievements");
+      const data = await response.json();
+
+      item = data.achievements?.find((entry) => entry.id === achievement);
+    } catch (error) {
+      console.error("Could not load achievement:", error);
+      return;
+    }
+  }
+
+  if (!item?.image) return;
+
+  achievementQueue.push(item);
+
+  if (!achievementShowing) {
+    displayNextAchievement();
+  }
+}
+
+function displayNextAchievement() {
+  const item = achievementQueue.shift();
+
+  if (!item) {
+    achievementShowing = false;
+    return;
+  }
+
+  achievementShowing = true;
+
+  const overlay = document.createElement("div");
+  overlay.className = "achievement-unlock-overlay";
+
+  const card = document.createElement("div");
+  card.className = "achievement-unlock-card";
+
+  const label = document.createElement("div");
+  label.className = "achievement-unlock-label";
+  label.textContent = "✦ ACHIEVEMENT UNLOCKED ✦";
+
+  const imageWrap = document.createElement("div");
+  imageWrap.className = "achievement-unlock-image-wrap";
+
+  const glow = document.createElement("div");
+  glow.className = "achievement-unlock-glow";
+
+  const image = document.createElement("img");
+  image.className = "achievement-unlock-image";
+  image.src = `/static/emblems/${encodeURIComponent(item.image)}`;
+  image.alt = item.name || "Achievement emblem";
+
+  imageWrap.append(glow, image);
+
+  // Decorative particles
+  for (let i = 0; i < 14; i++) {
+    const spark = document.createElement("span");
+    spark.className = "achievement-unlock-spark";
+    spark.style.left = `${8 + Math.random() * 84}%`;
+    spark.style.top = `${10 + Math.random() * 80}%`;
+    spark.style.animationDelay = `${Math.random() * 2}s`;
+    card.append(spark);
+  }
+
+  const title = document.createElement("h2");
+  title.className = "achievement-unlock-title";
+  title.textContent = item.name || "New Achievement";
+
+  const description = document.createElement("p");
+  description.className = "achievement-unlock-description";
+  description.textContent = item.description || "";
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "achievement-unlock-button";
+  button.textContent = "Continue";
+
+  const close = () => {
+    overlay.classList.remove("visible");
+
+    setTimeout(() => {
+      overlay.remove();
+      displayNextAchievement();
+    }, 350);
+  };
+
+  button.addEventListener("click", close);
+
+  overlay.addEventListener("click", (event) => {
+    if (event.target === overlay) close();
+  });
+
+  card.append(label, imageWrap, title, description, button);
+  overlay.append(card);
+  document.body.appendChild(overlay);
+
+  requestAnimationFrame(() => {
+    overlay.classList.add("visible");
+  });
+}
+
+// Other scripts can announce a newly unlocked achievement.
+window.addEventListener("achievement:unlocked", (event) => {
+  showAchievementUnlocked(event.detail);
+});
+
+document.addEventListener("navigation:panel-open", async (event) => {
   const { panelName, panel } = event.detail;
 
   if (panelName === "themes") {
     const currentTheme = document.body.dataset.theme;
 
+    const themeResponse = await fetch("/api/market/catalog");
+    const themeData = await themeResponse.json();
+    const ownedThemes = new Set(themeData.themes || ["woods"]);
     const themes = [
       { id: "woods", name: "Whispering Woods", image: "whispering-woods.png" },
       { id: "neon", name: "Neon Afterglow", image: "neon-afterglow.png" },
@@ -188,11 +456,13 @@ document.addEventListener("navigation:panel-open", (event) => {
     topPanelContent.innerHTML = `
         <div class="theme-grid">
             ${themes
+              .filter((theme) => ownedThemes.has(theme.id))
               .map(
                 (theme) => `
                 <button
                     type="button"
-                    class="theme-card ${currentTheme === theme.id ? "selected" : ""}"
+                   class="theme-card ${currentTheme === theme.id ? "selected" : ""} ${ownedThemes.has(theme.id) ? "" : "locked"}"
+                   ${ownedThemes.has(theme.id) ? "" : "disabled"}
                     data-theme-choice="${theme.id}"
                 >
                     <img
@@ -200,7 +470,7 @@ document.addEventListener("navigation:panel-open", (event) => {
                         alt="${theme.name}"
                     >
                     <span>${theme.name}</span>
-                    <small>${currentTheme === theme.id ? "Currently selected" : "Select theme"}</small>
+                    <small>${!ownedThemes.has(theme.id) ? "🔒 Locked · Buy in Market" : currentTheme === theme.id ? "Currently selected" : "Select theme"}</small>
                 </button>
             `,
               )
@@ -219,26 +489,31 @@ document.addEventListener("navigation:panel-open", (event) => {
                     required
                 >
 
-               <select id="todoCategory" required>
-    <option value="">Choose category</option>
-    <option value="study">📚 Study</option>
-    <option value="work">💻 Work</option>
-    <option value="personal">🌱 Personal</option>
-    <option value="health">💪 Health</option>
-    <option value="creative">🎨 Creative</option>
-</select>
+                <div class="pomodoro-goal-field">
+                   <label for="requiredPomodoros">Pomodoros Required</label>
+                  <select id="requiredPomodoros" required>
+                  ${Array.from(
+                    { length: 10 },
+                    (_, i) =>
+                      `<option value="${i + 1}">${i + 1} Pomodoro${i ? "s" : ""}</option>`,
+                  ).join("")}
+                  </select>
+                </div>
 
-<div class="pomodoro-goal-field">
-    <label for="requiredPomodoros">Pomodoro goal</label>
-    <select id="requiredPomodoros" required>
-        ${Array.from(
-          { length: 10 },
-          (_, i) =>
-            `<option value="${i + 1}">${i + 1} Pomodoro${i ? "s" : ""}</option>`,
-        ).join("")}
-    </select>
-</div>
+                <div class="pomodoro-goal-field">
+                    <label for="focusDuration">Focus Duration (minutes)</label>
+                   <input
+                      type="number"
+                      id="focusDuration"
+                      min="1"
+                      max="180"
+                      step="1"
+                      value="25"
+                     required
+                    >
+                </div>
 
+               
 
                 <button type="submit">＋ Add Quest</button>
             </form>
@@ -253,20 +528,114 @@ document.addEventListener("navigation:panel-open", (event) => {
     document.dispatchEvent(new Event("quests:load"));
   } else if (panelName === "friends") {
     topPanelContent.innerHTML = `
-        <div class="friends-panel">
-            <form class="friends-add-form" id="friendSearchForm">
-                <input id="friendUsernameInput" type="search" placeholder="Search by username (e.g. @moonfox)" minlength="2" required>
-                <button type="submit">Find people</button>
-            </form>
-            <p class="friends-panel-message" id="friendsMessage" role="status"></p>
-            <section id="friendSearchSection" hidden><h3>People</h3><div id="friendSearchResults" class="friends-list"></div></section>
-            <section><h3>Friend requests</h3><div id="incomingFriends" class="friends-list"></div></section>
-            <section><h3>Your friends</h3><div id="acceptedFriends" class="friends-list"></div></section>
-            <section><h3>Sent requests</h3><div id="outgoingFriends" class="friends-list"></div></section>
-        </div>
-    `;
+         <div class="friends-panel">
+
+    <div class="market-category-tabs friends-category-tabs" role="tablist">
+      <button type="button"
+        class="market-category-tab active"
+        data-friends-tab="friends"
+        aria-selected="true">
+        My Friends
+      </button>
+
+      <button type="button"
+        class="market-category-tab"
+        data-friends-tab="search"
+        aria-selected="false">
+        Search
+      </button>
+
+      <button type="button"
+        class="market-category-tab"
+        data-friends-tab="requests"
+        aria-selected="false">
+        My Requests
+      </button>
+    </div>
+
+    <section class="market-category-panel friends-category-panel"
+       id="friendsSearchPanel" hidden>
+
+      <form class="friends-add-form" id="friendSearchForm">
+        <input
+          id="friendUsernameInput"
+          type="search"
+          placeholder="Search by username..."
+          minlength="2"
+          required>
+        <button type="submit">Find people</button>
+      </form>
+
+      <p class="friends-panel-message"
+        id="friendsMessage"
+        role="status"></p>
+
+      <section id="friendSearchSection" hidden>
+        <h3>People</h3>
+        <div id="friendSearchResults" class="friends-list"></div>
+      </section>
+    </section>
+
+    <section class="market-category-panel friends-category-panel"
+       id="friendsListPanel">
+
+      <h3>Your Friends</h3>
+      <div id="acceptedFriends" class="friends-list"></div>
+    </section>
+
+    <section class="market-category-panel friends-category-panel"
+         id="friendsRequestsPanel"
+         hidden>
+
+         <section>
+         <h3>Incoming Requests</h3>
+         <div id="incomingFriends" class="friends-list"></div>
+    </section>
+
+  <div id="outgoingFriends" hidden></div>
+
+</section>
+  </div>
+`;
 
     const message = document.getElementById("friendsMessage");
+    const friendTabButtons =
+      topPanelContent.querySelectorAll("[data-friends-tab]");
+
+    const friendTabPanels = {
+      friends: document.getElementById("friendsListPanel"),
+      search: document.getElementById("friendsSearchPanel"),
+      requests: document.getElementById("friendsRequestsPanel"),
+    };
+
+    const switchFriendsTab = (selectedTab) => {
+      friendTabButtons.forEach((button) => {
+        const active = button.dataset.friendsTab === selectedTab;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-selected", String(active));
+      });
+
+      Object.entries(friendTabPanels).forEach(([name, panel]) => {
+        panel.hidden = name !== selectedTab;
+      });
+    };
+
+    const friendsMainViews = [
+      topPanelContent.querySelector(".friends-category-tabs"),
+      ...Object.values(friendTabPanels),
+    ];
+
+    const profileView = document.createElement("section");
+    profileView.className = "friends-profile-view";
+    profileView.hidden = true;
+
+    topPanelContent.querySelector(".friends-panel").appendChild(profileView);
+
+    friendTabButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        switchFriendsTab(button.dataset.friendsTab);
+      });
+    });
     const avatarUrl = profileAvatarPath;
     const makeIdentity = (person) => {
       const identity = document.createElement("div");
@@ -280,14 +649,237 @@ document.addEventListener("navigation:panel-open", (event) => {
       }
       const copy = document.createElement("div");
       copy.className = "friends-identity-copy";
-      const nameElement = document.getElementById("accountName");
-      nameElement.textContent = "@" + (person.username || "player");
+
+      const name = document.createElement("strong");
+      name.textContent = "@" + (person.username || "player");
+
       const meta = document.createElement("small");
       meta.textContent = `${Number(person.points || 0).toLocaleString()} points · ${Number(person.completed_sessions || 0).toLocaleString()} focus sessions`;
+
       copy.append(name, meta);
       identity.append(copy);
       return identity;
     };
+
+    const showProfilePreview = async (person) => {
+      const profileId = person.id || person.user_id;
+
+      const activeTab =
+        [...friendTabButtons].find((button) =>
+          button.classList.contains("active"),
+        )?.dataset.friendsTab || "friends";
+
+      profileView.dataset.returnTab = activeTab;
+
+      friendsMainViews.forEach((view) => {
+        view.hidden = true;
+      });
+
+      profileView.hidden = false;
+
+      profileView.innerHTML = `
+    <div class="friends-profile-topbar">
+      <button type="button" class="friends-profile-back">
+        ← Back to Friends
+      </button>
+    </div>
+
+    <div class="friends-profile-card">
+
+  <div class="friends-profile-emblems">
+    <img class="friends-profile-left-emblem" alt="Left emblem">
+    <div class="friends-profile-avatar"></div>
+    <img class="friends-profile-right-emblem" alt="Right emblem">
+  </div>
+
+  <h2 class="friends-profile-username">Loading profile...</h2>
+
+  <div class="friends-profile-stats"></div>
+
+  <!-- FRIEND'S CITY -->
+  <section class="friends-profile-city" hidden>
+
+    <div class="friends-profile-city-heading">
+      <h3>MY CITY</h3>
+      <span class="friends-profile-city-stage"></span>
+    </div>
+
+    <img
+      class="friends-profile-city-image"
+      alt="Friend's city"
+      loading="lazy">
+
+    <div class="friends-profile-city-progress">
+      <div class="friends-profile-city-track">
+        <div class="friends-profile-city-bar"></div>
+      </div>
+
+      <small class="friends-profile-city-tasks"></small>
+    </div>
+
+  </section>
+
+</div>
+  `;
+
+      profileView
+        .querySelector(".friends-profile-back")
+        .addEventListener("click", () => {
+          profileView.hidden = true;
+
+          // Restore the Friends category tabs.
+          friendsMainViews[0].hidden = false;
+
+          switchFriendsTab(profileView.dataset.returnTab);
+        });
+
+      const username = profileView.querySelector(".friends-profile-username");
+
+      const statsBox = profileView.querySelector(".friends-profile-stats");
+
+      if (!profileId) {
+        username.textContent = "Profile unavailable";
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          `/api/user/public/${encodeURIComponent(profileId)}`,
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || "Could not load profile.");
+        }
+
+        username.textContent = "@" + data.username;
+
+        // FRIEND CITY PROGRESS
+
+        const citySection = profileView.querySelector(".friends-profile-city");
+
+        if (data.city?.visible && data.city.image) {
+          const cityImage = citySection.querySelector(
+            ".friends-profile-city-image",
+          );
+
+          const stageLabel = citySection.querySelector(
+            ".friends-profile-city-stage",
+          );
+
+          const progressBar = citySection.querySelector(
+            ".friends-profile-city-bar",
+          );
+
+          const tasksLabel = citySection.querySelector(
+            ".friends-profile-city-tasks",
+          );
+
+          const stage = Number(data.city.stage || 0);
+          const stages = Number(data.city.stages || 11);
+          const completed = Number(data.city.completed_tasks || 0);
+          const percent = Math.max(
+            0,
+            Math.min(100, Number(data.city.progress_percent || 0)),
+          );
+
+          cityImage.src = data.city.image;
+          cityImage.alt = `${data.city.name} city`;
+
+          stageLabel.textContent =
+            stage >= stages
+              ? "Fully Restored"
+              : `${stage} / ${stages} Restored`;
+
+          progressBar.style.width = `${percent}%`;
+
+          tasksLabel.textContent = `${completed} of ${stages} restoration tasks completed`;
+
+          citySection.hidden = false;
+        } else {
+          citySection.hidden = true;
+        }
+
+        const avatar = profileView.querySelector(".friends-profile-avatar");
+
+        const imagePath = profileAvatarPath(data.avatar_id);
+
+        if (imagePath) {
+          const img = document.createElement("img");
+          img.src = imagePath;
+          img.alt = "Profile avatar";
+          avatar.append(img);
+        }
+
+        const leftFile = data.left_emblem || "";
+        const rightFile = data.right_emblem || "";
+
+        const leftImage = profileView.querySelector(
+          ".friends-profile-left-emblem",
+        );
+
+        const rightImage = profileView.querySelector(
+          ".friends-profile-right-emblem",
+        );
+
+        leftImage.hidden = !leftFile;
+        rightImage.hidden = !rightFile;
+
+        if (leftFile) {
+          leftImage.src = `/static/emblems/${encodeURIComponent(leftFile)}`;
+        } else {
+          leftImage.removeAttribute("src");
+        }
+
+        if (rightFile) {
+          rightImage.src = `/static/emblems/${encodeURIComponent(rightFile)}`;
+        } else {
+          rightImage.removeAttribute("src");
+        }
+
+        const totalMinutes = Math.floor(
+          Number(data.total_study_seconds || 0) / 60,
+        );
+
+        const hours = Math.floor(totalMinutes / 60);
+        const minutes = totalMinutes % 60;
+        const studyTime = hours ? `${hours}h ${minutes}m` : `${minutes}m`;
+
+        const profileStats = [
+          ["Total Points", Number(data.points || 0).toLocaleString()],
+          [
+            "Focus Sessions",
+            Number(data.completed_sessions || 0).toLocaleString(),
+          ],
+          ["Total Study Time", studyTime],
+          ["Current Streak", `${Number(data.current_streak || 0)} days`],
+          ["Active Study Days", `${Number(data.active_days || 0)} days`],
+          [
+            "Completed Tasks",
+            Number(data.completed_tasks || 0).toLocaleString(),
+          ],
+          ["Longest Streak", `${Number(data.longest_streak || 0)} days`],
+        ];
+
+        profileStats.forEach(([label, value]) => {
+          const card = document.createElement("article");
+          card.className = "friends-profile-stat";
+
+          const number = document.createElement("strong");
+          number.textContent = value;
+
+          const caption = document.createElement("small");
+          caption.textContent = label;
+
+          card.append(number, caption);
+          statsBox.append(card);
+        });
+      } catch (error) {
+        username.textContent = error.message;
+      }
+    };
+
     const renderRows = (target, rows, mode) => {
       target.replaceChildren();
       if (!rows.length) {
@@ -325,22 +917,34 @@ document.addEventListener("navigation:panel-open", (event) => {
             row.append(b);
           });
         } else if (mode === "friend") {
+          const actions = document.createElement("div");
+          actions.className = "friends-result-actions";
+
+          const viewButton = document.createElement("button");
+          viewButton.type = "button";
+          viewButton.className =
+            "friends-action-button friends-secondary-button";
+          viewButton.textContent = "View Profile";
+          viewButton.addEventListener("click", () => {
+            showProfilePreview(person);
+          });
+
           const b = document.createElement("button");
           b.type = "button";
+          b.className = "friends-action-button";
           b.textContent = "Remove";
           b.addEventListener("click", async () => {
             const r = await fetch(`/api/friends/${person.friendship_id}`, {
               method: "DELETE",
             });
             const d = await r.json();
+
             if (d.success) loadFriends();
             else message.textContent = d.message || "Could not remove friend.";
           });
-          row.append(b);
-        } else {
-          const pending = document.createElement("small");
-          pending.textContent = "Pending";
-          row.append(pending);
+
+          actions.append(viewButton, b);
+          row.append(actions);
         }
         target.append(row);
       });
@@ -379,63 +983,135 @@ document.addEventListener("navigation:panel-open", (event) => {
       .getElementById("friendSearchForm")
       .addEventListener("submit", async (event) => {
         event.preventDefault();
-        const q = document.getElementById("friendUsernameInput").value.trim();
+
+        const query = document
+          .getElementById("friendUsernameInput")
+          .value.trim();
+
+        const section = document.getElementById("friendSearchSection");
+
+        if (!section) {
+          message.textContent = "Search section could not be loaded.";
+          return;
+        }
+
+        let target = document.getElementById("friendSearchResults");
+
+        if (!target) {
+          target = document.createElement("div");
+          target.id = "friendSearchResults";
+          target.className = "friends-list";
+          section.appendChild(target);
+        }
+
+        message.textContent = "";
+        target.replaceChildren();
+
         try {
-          const r = await fetch(
-            `/api/friends/search?q=${encodeURIComponent(q)}`,
+          const response = await fetch(
+            `/api/friends/search?q=${encodeURIComponent(query)}`,
           );
-          const d = await r.json();
-          if (r.status === 401 && d.auth_required) {
+
+          const data = await response.json();
+
+          if (response.status === 401 && data.auth_required) {
             document.dispatchEvent(new CustomEvent("auth:required"));
             return;
           }
-          const section = document.getElementById("friendSearchSection");
+
+          if (!response.ok || !data.success) {
+            throw new Error(data.message || "Search failed.");
+          }
+
           section.hidden = false;
-          const target = document.getElementById("friendSearchResults");
-          target.replaceChildren();
-          if (!d.results?.length) {
+
+          if (!data.results?.length) {
             const empty = document.createElement("p");
             empty.className = "friends-empty";
             empty.textContent = "No matching users found.";
             target.append(empty);
             return;
           }
-          d.results.forEach((person) => {
+
+          data.results.forEach((person) => {
             const row = document.createElement("div");
-            row.className = "friends-row";
+            row.className = "friends-row friends-search-row";
+
             row.append(makeIdentity(person));
-            const action = document.createElement("button");
-            action.type = "button";
-            action.textContent =
-              person.relationship === "friend"
-                ? "Friends"
-                : person.relationship === "sent"
-                  ? "Pending"
-                  : person.relationship === "incoming"
-                    ? "Check requests"
-                    : "Add friend";
-            action.disabled = person.relationship !== "none";
-            action.addEventListener("click", async () => {
-              const response = await fetch("/api/friends/request", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ username: person.username }),
+
+            const actions = document.createElement("div");
+            actions.className = "friends-result-actions";
+
+            const sendButton = document.createElement("button");
+            sendButton.type = "button";
+            sendButton.className = "friends-action-button";
+
+            if (person.relationship === "friend") {
+              sendButton.textContent = "Friends";
+              sendButton.disabled = true;
+            } else if (person.relationship === "sent") {
+              sendButton.textContent = "Request Sent";
+              sendButton.disabled = true;
+            } else if (person.relationship === "incoming") {
+              sendButton.textContent = "View Request";
+              sendButton.addEventListener("click", () => {
+                switchFriendsTab("requests");
               });
-              const result = await response.json();
-              message.textContent = result.message || "Request sent.";
-              if (result.success) {
-                action.textContent = "Pending";
-                action.disabled = true;
-                loadFriends();
-              }
+            } else {
+              sendButton.textContent = "Send Request";
+
+              sendButton.addEventListener("click", async () => {
+                sendButton.disabled = true;
+
+                try {
+                  const requestResponse = await fetch("/api/friends/request", {
+                    method: "POST",
+                    headers: {
+                      "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                      username: person.username,
+                    }),
+                  });
+
+                  const result = await requestResponse.json();
+
+                  if (!requestResponse.ok || !result.success) {
+                    throw new Error(
+                      result.message || "Could not send request.",
+                    );
+                  }
+
+                  sendButton.textContent = "Request Sent";
+                  message.textContent = "Friend request sent!";
+
+                  await loadFriends();
+                } catch (error) {
+                  message.textContent = error.message;
+                  sendButton.disabled = false;
+                }
+              });
+            }
+
+            const viewButton = document.createElement("button");
+            viewButton.type = "button";
+            viewButton.className =
+              "friends-action-button friends-secondary-button";
+            viewButton.textContent = "View Profile";
+
+            viewButton.addEventListener("click", () => {
+              showProfilePreview(person);
             });
-            row.append(action);
+
+            actions.append(sendButton, viewButton);
+            row.append(actions);
             target.append(row);
           });
-        } catch {
-          message.textContent = "Could not search users. Please try again.";
+        } catch (error) {
+          message.textContent = error.message;
         }
       });
+
     loadFriends();
   } else if (panelName === "profile") {
     const avatarChoices = Array.from({ length: 38 }, (_, index) => {
@@ -552,68 +1228,90 @@ document.addEventListener("navigation:panel-open", (event) => {
 
         <form id="profileEditForm" class="profile-edit-form">
 
-            <!-- LEFT COLUMN -->
-            
+         <!-- LEFT COLUMN -->
+
 <div class="profile-modal-column profile-left-column">
 
-   
-<div class="profile-left-card profile-study-card">
+    <section class="profile-left-card profile-study-card">
 
-    <!-- AVATAR + EMBLEMS -->
-    <div class="profile-avatar-with-emblems">
-        <button
-            type="button"
-            class="profile-side-emblem"
-            id="leftProfileEmblem"
-            aria-label="Left emblem">
-        </button>
+        <!-- PROFILE + EMBLEMS -->
+        <div class="profile-avatar-with-emblems">
 
-        <div
-            class="profile-main-avatar"
-            id="profileModalAvatarPreview">
-            <span>Profile</span>
+            <div class="profile-emblem-slot">
+                <button
+                    type="button"
+                    class="profile-side-emblem"
+                    id="leftProfileEmblem"
+                    aria-label="Left emblem">
+                </button>
+            </div>
+
+            <div
+                class="profile-main-avatar"
+                id="profileModalAvatarPreview">
+                <span>Profile</span>
+            </div>
+
+            <div class="profile-emblem-slot">
+                <button
+                    type="button"
+                    class="profile-side-emblem"
+                    id="rightProfileEmblem"
+                    aria-label="Right emblem">
+                </button>
+            </div>
+
         </div>
 
-        <button
-            type="button"
-            class="profile-side-emblem"
-            id="rightProfileEmblem"
-            aria-label="Right emblem">
-        </button>
-    </div>
+        <!-- USERNAME INSIDE THE SAME FRAME -->
+        <section class="profile-username-field">
+            <label for="profileUsername">Username</label>
 
-    <!-- USERNAME -->
-    <div class="profile-username-display">
-        <span>@</span>
-        <input
-            id="profileUsername"
-            name="username"
-            minlength="3"
-            maxlength="16"
-            pattern="[A-Za-z0-9_]+"
-            autocomplete="username"
-            required>
-    </div>
-
-   
-</div>
-
-
-               <div class="profile-modal-footer">
-                 <p
-                    class="profile-save-message"
-                    id="profileSaveMessage"
-                    role="status">
-                 </p>
-
-                 <button
-                    class="profile-save-button"
-                    type="submit">
-                    Save changes
-                 </button>
-               </div>
-
+            <div class="profile-username-display">
+                <span>@</span>
+                <input
+                    id="profileUsername"
+                    name="username"
+                    minlength="3"
+                    maxlength="16"
+                    pattern="[A-Za-z0-9_]+"
+                    autocomplete="username"
+                    required>
             </div>
+        </section>
+
+        <!-- CITY BUTTON ON THE FRAME EDGE -->
+        <button
+          type="button"
+          id="profileOpenCityBtn"
+          class="profile-open-city-button">
+
+         <span class="profile-open-city-label">MY CITY</span>
+
+         <img
+           id="profileCityPreviewImage"
+           src=""
+           alt="My City">
+        </button>
+
+    </section>
+
+    <!-- SAVE BUTTON -->
+    <div class="profile-modal-footer">
+
+        <p
+            class="profile-save-message"
+            id="profileSaveMessage"
+            role="status">
+        </p>
+
+        <button class="profile-save-button" type="submit">
+            Save changes
+        </button>
+
+    </div>
+
+</div>
 
             <!-- RIGHT COLUMN -->
             <div class="profile-modal-column profile-right-column">
@@ -655,9 +1353,16 @@ document.addEventListener("navigation:panel-open", (event) => {
     </button>
   </div>
 
+  <button
+  type="button"
+  id="removeSelectedEmblem"
+  class="profile-emblem-remove">
+  Remove Emblem
+  </button>
+
   <div class="profile-emblem-pagination">
     <button type="button" id="emblemPrevPage">‹</button>
-    <span id="emblemPageInfo">1 / 4</span>
+    <span id="emblemPageInfo">1 / 2</span>
     <button type="button" id="emblemNextPage">›</button>
   </div>
 </div>
@@ -692,6 +1397,21 @@ document.addEventListener("navigation:panel-open", (event) => {
     );
 
     const modal = document.getElementById("profileModal");
+
+    const profileCityPreviewImage = document.getElementById(
+      "profileCityPreviewImage",
+    );
+
+    const syncProfileCityPreview = () => {
+      const currentCityImage = document.querySelector(".city-preview-cover");
+
+      if (currentCityImage && profileCityPreviewImage) {
+        profileCityPreviewImage.src =
+          currentCityImage.currentSrc || currentCityImage.src;
+      }
+    };
+
+    syncProfileCityPreview();
 
     const accountStats = document.getElementById("accountStats");
 
@@ -746,6 +1466,22 @@ document.addEventListener("navigation:panel-open", (event) => {
     };
 
     document
+      .getElementById("profileOpenCityBtn")
+      .addEventListener("click", () => {
+        syncProfileCityPreview();
+
+        const cityButton = document.getElementById("openCityBtn");
+
+        if (!cityButton) {
+          saveMessage.textContent = "City view is unavailable.";
+          return;
+        }
+
+        closeModal();
+        cityButton.click();
+      });
+    
+    document
       .getElementById("openProfileEditor")
       .addEventListener("click", openModal);
 
@@ -772,29 +1508,72 @@ document.addEventListener("navigation:panel-open", (event) => {
       "08_Laureate_Wreath.png",
       "09_Obsidian_Moon.png",
     ];
+    let earnedEmblemFiles = new Set();
+
+    try {
+      const achievementResponse = await fetch("/api/achievements", {
+        headers: { Accept: "application/json" },
+      });
+
+      const achievementData = await achievementResponse.json();
+
+      if (!achievementResponse.ok || !achievementData.success) {
+        throw new Error("Could not load achievements.");
+      }
+
+      earnedEmblemFiles = new Set(
+        achievementData.achievements
+          .filter((achievement) => achievement.earned)
+          .map((achievement) => achievement.image),
+      );
+    } catch (error) {
+      console.warn("Achievement data unavailable:", error);
+    }
 
     const emblemBox = document.getElementById("profileEmblemChoices");
     const leftEmblem = document.getElementById("leftProfileEmblem");
     const rightEmblem = document.getElementById("rightProfileEmblem");
 
     let activeEmblemSide = "left";
-    let selectedLeftEmblem = emblemFiles[0];
-    let selectedRightEmblem = emblemFiles[1];
+    let selectedLeftEmblem = "";
+    let selectedRightEmblem = "";
 
     const emblemPath = (file) => `/static/emblems/${file}`;
 
+    const removeSelectedEmblemButton = document.getElementById(
+      "removeSelectedEmblem",
+    );
+
     const renderSideEmblems = () => {
-      leftEmblem.innerHTML = `<img src="${emblemPath(selectedLeftEmblem)}" alt="Left emblem">`;
-      rightEmblem.innerHTML = `<img src="${emblemPath(selectedRightEmblem)}" alt="Right emblem">`;
+      leftEmblem.innerHTML = selectedLeftEmblem
+        ? `<img src="${emblemPath(selectedLeftEmblem)}" alt="Left emblem">`
+        : "";
 
-      document.getElementById("accountLeftEmblem").src =
-        emblemPath(selectedLeftEmblem);
+      rightEmblem.innerHTML = selectedRightEmblem
+        ? `<img src="${emblemPath(selectedRightEmblem)}" alt="Right emblem">`
+        : "";
 
-      document.getElementById("accountRightEmblem").src =
-        emblemPath(selectedRightEmblem);
+      const accountLeftEmblem = document.getElementById("accountLeftEmblem");
+      const accountRightEmblem = document.getElementById("accountRightEmblem");
+
+      accountLeftEmblem.hidden = !selectedLeftEmblem;
+      accountRightEmblem.hidden = !selectedRightEmblem;
+
+      if (selectedLeftEmblem) {
+        accountLeftEmblem.src = emblemPath(selectedLeftEmblem);
+      }
+
+      if (selectedRightEmblem) {
+        accountRightEmblem.src = emblemPath(selectedRightEmblem);
+      }
 
       leftEmblem.classList.toggle("active", activeEmblemSide === "left");
       rightEmblem.classList.toggle("active", activeEmblemSide === "right");
+
+      const currentEmblem =
+        activeEmblemSide === "left" ? selectedLeftEmblem : selectedRightEmblem;
+
+      removeSelectedEmblemButton.disabled = !currentEmblem;
     };
 
     const emblemPrevPage = document.getElementById("emblemPrevPage");
@@ -804,11 +1583,6 @@ document.addEventListener("navigation:panel-open", (event) => {
     let emblemPage = 0;
     const emblemsPerPage = 4;
 
-    const lockedEmblems = Array.from({ length: 8 }, (_, index) => ({
-      locked: true,
-      id: index + 1,
-    }));
-
     const renderEmblemGallery = () => {
       const unavailableEmblem =
         activeEmblemSide === "left" ? selectedRightEmblem : selectedLeftEmblem;
@@ -816,12 +1590,12 @@ document.addEventListener("navigation:panel-open", (event) => {
       const currentSelectedEmblem =
         activeEmblemSide === "left" ? selectedLeftEmblem : selectedRightEmblem;
 
-      const allEmblems = [
-        ...emblemFiles.map((file) => ({ file, locked: false })),
-        ...lockedEmblems,
-      ];
+      const allEmblems = emblemFiles.map((file) => ({
+        file,
+        locked: !earnedEmblemFiles.has(file),
+      }));
 
-      const totalPages = Math.ceil(allEmblems.length / emblemsPerPage);
+      const totalPages = Math.ceil(emblemFiles.length / emblemsPerPage);
       const start = emblemPage * emblemsPerPage;
 
       const visibleEmblems = allEmblems.slice(start, start + emblemsPerPage);
@@ -832,17 +1606,17 @@ document.addEventListener("navigation:panel-open", (event) => {
           // Boş yuva bırakarak sayfa düzenini koruyoruz.
           if (!item.locked && item.file === unavailableEmblem) {
             return `
-    <div
-      class="profile-emblem-choice unavailable"
-      aria-label="Already selected on the other side">
+          <div
+            class="profile-emblem-choice unavailable"
+            aria-label="Already selected on the other side">
 
-      <img src="${emblemPath(item.file)}" alt="">
+           <img src="${emblemPath(item.file)}" alt="">
 
-      <span class="already-selected-label">
-        ALREADY SELECTED
-      </span>
-    </div>
-  `;
+           <span class="already-selected-label">
+           ALREADY SELECTED
+           </span>
+          </div>
+          `;
           }
 
           if (item.locked) {
@@ -895,6 +1669,17 @@ document.addEventListener("navigation:panel-open", (event) => {
       });
     };
 
+    removeSelectedEmblemButton.addEventListener("click", () => {
+      if (activeEmblemSide === "left") {
+        selectedLeftEmblem = "";
+      } else {
+        selectedRightEmblem = "";
+      }
+
+      renderSideEmblems();
+      renderEmblemGallery();
+    });
+
     emblemPrevPage.addEventListener("click", () => {
       if (emblemPage > 0) {
         emblemPage--;
@@ -903,9 +1688,7 @@ document.addEventListener("navigation:panel-open", (event) => {
     });
 
     emblemNextPage.addEventListener("click", () => {
-      const totalPages = Math.ceil(
-        (emblemFiles.length + lockedEmblems.length) / emblemsPerPage,
-      );
+      const totalPages = Math.ceil(emblemFiles.length / emblemsPerPage);
 
       if (emblemPage < totalPages - 1) {
         emblemPage++;
@@ -1063,6 +1846,11 @@ document.addEventListener("navigation:panel-open", (event) => {
           : data.username || "";
 
         selectedAvatar = normalizeAvatarId(data.avatar_id || "avatar-001");
+        selectedLeftEmblem = data.left_emblem || "";
+        selectedRightEmblem = data.right_emblem || "";
+
+        renderSideEmblems();
+        renderEmblemGallery();
 
         hasSavedAvatar = Boolean(
           data.avatar_id && data.avatar_id !== "avatar-01",
@@ -1121,6 +1909,8 @@ document.addEventListener("navigation:panel-open", (event) => {
           body: JSON.stringify({
             username: usernameInput.value.trim(),
             avatar_id: selectedAvatar,
+            left_emblem: selectedLeftEmblem,
+            right_emblem: selectedRightEmblem,
           }),
         });
         const result = await response.json();
@@ -1145,3 +1935,5 @@ document.addEventListener("navigation:panel-open", (event) => {
     topPanelContent.textContent = panel.content;
   }
 });
+
+window.showAchievementUnlocked = showAchievementUnlocked;

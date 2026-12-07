@@ -49,7 +49,7 @@ def get_user_profile():
     conn = get_db()
     try:
         return conn.execute(
-            "SELECT id, username, email, avatar_id FROM users WHERE id = ?",
+            "SELECT id, username, email, avatar_id, left_emblem, right_emblem FROM users WHERE id = ?",
             (user_id,),
         ).fetchone()
     finally:

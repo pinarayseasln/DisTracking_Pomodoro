@@ -6,7 +6,12 @@ import secrets
 from flask import session as flask_session
 
 from database.db import get_db
+from datetime import datetime, timezone, timedelta
 
+from models.achievement_model import (
+    award_achievement,
+    ACHIEVEMENT_REWARD_POINTS,
+)
 
 HEARTBEAT_LEASE_SECONDS = 15
 
@@ -462,65 +467,80 @@ def complete_pomodoro(session_id):
             }, 409
 
         earned_points = 0
+        new_achievements = []
+        completed_at = time.time()
 
+        # Award points and achievements only for signed-in focus sessions.
         if timer_session["mode"] == "focus" and not is_guest:
-            earned_points = timer_session["duration_seconds"] // 60
+            earned_points = timer_session["duration_seconds"] // 60 * 2
 
-            conn.execute(
-                """
+            conn.execute("""
                 UPDATE user_data
                 SET points = points + ?,
                     completed_sessions = completed_sessions + 1
                 WHERE id = ?
-                """,
-                (earned_points, owner_id)
+            """, (earned_points, owner_id))
+
+            # First completed focus Pomodoro
+            if award_achievement(conn, owner_id, "phoenix"):
+                new_achievements.append("phoenix")
+                earned_points += ACHIEVEMENT_REWARD_POINTS
+
+            # Completed between 00:00 and 05:00 (Türkiye time)
+            turkey_time = datetime.fromtimestamp(
+                completed_at,
+                timezone(timedelta(hours=3))
             )
 
-        conn.execute(
-            """
+            if 0 <= turkey_time.hour < 5:
+                if award_achievement(conn, owner_id, "obsidian_moon"):
+                    new_achievements.append("obsidian_moon")
+                    earned_points += ACHIEVEMENT_REWARD_POINTS
+
+        # Complete the timer session for both guests and signed-in users.
+        conn.execute("""
             UPDATE pomodoro_sessions
             SET status = 'completed',
                 rewarded = ?,
                 completed_at = ?,
                 heartbeat_at = NULL
-            WHERE id = ? AND user_data_id = ?
-              AND status = 'running' AND rewarded = 0
-            """,
-            (
-                1 if timer_session["mode"] == "focus" and not is_guest else 0,
-                time.time(),
-                session_id,
-                owner_id
-            )
-        )
+            WHERE id = ?
+              AND user_data_id = ?
+              AND status = 'running'
+              AND rewarded = 0
+        """, (
+            1 if timer_session["mode"] == "focus" and not is_guest else 0,
+            completed_at,
+            session_id,
+            owner_id
+        ))
 
         conn.commit()
 
+        # Guests do not have a user_data row.
         if is_guest:
             return {
                 "success": True,
                 "guest": True,
-                "points": None,
-                "completed_sessions": None,
-                "earned_points": 0
+                "earned_points": 0,
+                "new_achievements": []
             }, 200
 
-        user = conn.execute(
-            "SELECT * FROM user_data WHERE id = ?",
-            (owner_id,)
-        ).fetchone()
+        user = conn.execute("""
+            SELECT points, completed_sessions
+            FROM user_data
+            WHERE id = ?
+        """, (owner_id,)).fetchone()
 
         return {
             "success": True,
             "guest": False,
             "points": user["points"],
             "completed_sessions": user["completed_sessions"],
-            "earned_points": earned_points
+            "earned_points": earned_points,
+            "new_achievements": new_achievements
         }, 200
 
-    except Exception:
-        conn.rollback()
-        raise
 
     finally:
         conn.close()

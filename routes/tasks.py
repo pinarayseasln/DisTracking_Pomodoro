@@ -4,9 +4,9 @@ from flask import Blueprint, jsonify, request, render_template
 from models.quest_model import (
     create_quest as create_quest_model,
     get_quests as get_quests_model,
-    delete_quest as delete_quest_model
+    delete_quest as delete_quest_model,
+    set_quest_completed as set_quest_completed_model
 )
-
 from models.task_model import complete_task as complete_task_model
 from models.auth_helpers import get_current_user_data_id, auth_required_response
 
@@ -17,49 +17,55 @@ from task_strategies import TaskRecommendationContext
 tasks_bp = Blueprint("tasks", __name__)
 
 
-# Daily Quest oluştur
 @tasks_bp.route('/api/quests', methods=['POST'])
 def create_quest():
     user_data_id = get_current_user_data_id()
     if user_data_id is None:
         return auth_required_response()
+
     payload = request.get_json(silent=True) or {}
 
     task_text = payload.get("task_text", "").strip()
-    category = payload.get("category", "").strip()
 
     try:
         required_pomodoros = int(payload.get("required_pomodoros"))
+        focus_duration = int(payload.get("focus_duration"))
     except (TypeError, ValueError):
         return jsonify({
             "success": False,
-            "error": "Invalid Pomodoro target."
+            "error": "Invalid Pomodoro settings."
         }), 400
 
-    if not task_text or not category:
+    if not task_text:
         return jsonify({
             "success": False,
-            "error": "Task and category are required."
+            "error": "Task name is required."
         }), 400
 
     if not 1 <= required_pomodoros <= 10:
         return jsonify({
             "success": False,
-            "error": "Pomodoro target must be between 1 and 10."
+            "error": "Pomodoros must be between 1 and 10."
+        }), 400
+
+    if not 1 <= focus_duration <= 180:
+        return jsonify({
+            "success": False,
+            "error": "Focus duration must be between 1 and 180 minutes."
         }), 400
 
     quest_id = create_quest_model(
         task_text,
-        category,
+        "general",
         required_pomodoros,
-        user_data_id
+        user_data_id,
+        focus_duration
     )
 
     return jsonify({
         "success": True,
         "quest_id": quest_id
     })
-
 
 # Daily Quest listesini getir
 @tasks_bp.route('/api/quests', methods=['GET'])
@@ -91,6 +97,40 @@ def delete_quest(quest_id):
 
     return jsonify({
         "success": True
+    })
+    
+# Quest tamamlanma durumunu güncelle
+@tasks_bp.route('/api/quests/<int:quest_id>/complete', methods=['POST'])
+def update_quest_completion(quest_id):
+    user_data_id = get_current_user_data_id()
+
+    if user_data_id is None:
+        return auth_required_response()
+
+    payload = request.get_json(silent=True) or {}
+    is_completed = payload.get("is_completed")
+
+    if not isinstance(is_completed, bool):
+        return jsonify({
+            "success": False,
+            "error": "Invalid completion status."
+        }), 400
+
+    updated = set_quest_completed_model(
+        quest_id,
+        user_data_id,
+        is_completed
+    )
+
+    if not updated:
+        return jsonify({
+            "success": False,
+            "error": "Quest not found."
+        }), 404
+
+    return jsonify({
+        "success": True,
+        "is_completed": is_completed
     })
 
 

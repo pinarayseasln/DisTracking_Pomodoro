@@ -25,6 +25,7 @@ from routes.city import city_bp
 from routes.music import music_bp
 from routes.auth import auth_bp
 from routes.friends import friends_bp
+from routes.achievements import achievements_bp
 
 
 app = Flask(__name__)
@@ -65,6 +66,7 @@ app.register_blueprint(city_bp)
 app.register_blueprint(music_bp)
 app.register_blueprint(auth_bp)
 app.register_blueprint(friends_bp)
+app.register_blueprint(achievements_bp)
 
 # Database initialization
 init_db()

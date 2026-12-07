@@ -1,31 +1,76 @@
 from database.db import get_db
 from models.market import MARKET_ITEMS
+from models.achievement_model import award_achievement
 
 
 GREEN_VALLEY_ID = "green-valley"
 
 REBUILD_STAGES = (
     {
-    "task_id": "clear-weeds",
-    "name": "Clear Weeds",
-    "requirements": {},
-    "tools": {
-        "shovel": 1,
-        "scythe": 1,
-        "scissors": 1,
-    },
-},
-    {
-        "task_id": "remove-debris",
-        "name": "Remove Debris",
+        "task_id": "city-cleanup",
+        "name": "Clean Up the City",
         "requirements": {"debris": 5},
         "tools": {"shovel": 1},
     },
     {
-        "task_id": "rebuild-shelter",
-        "name": "Rebuild Shelter",
-        "requirements": {"wood": 10, "brick": 10},
-        "tools": {},
+        "task_id": "rebuild-houses",
+        "name": "Rebuild the Houses",
+        "requirements": {"wood": 15, "brick": 10},
+        "tools": {"hammer": 1, "saw": 1},
+    },
+    {
+        "task_id": "farm-cleanup",
+        "name": "Clean Up the Farmland",
+        "requirements": {"debris": 5},
+        "tools": {"shovel": 1, "scythe": 1},
+    },
+    {
+        "task_id": "build-barns",
+        "name": "Build Barns and Stables",
+        "requirements": {"wood": 15, "stone": 10},
+        "tools": {"hammer": 1, "saw": 1},
+    },
+    {
+        "task_id": "cultivate-fields",
+        "name": "Cultivate the Fields",
+        "requirements": {"weed": 10},
+        "tools": {"scythe": 1, "scissors": 1},
+    },
+    {
+        "task_id": "build-farm-buildings",
+        "name": "Build the Coop, Granary and Windmill",
+        "requirements": {"wood": 20, "brick": 15, "stone": 10},
+        "tools": {"hammer": 1, "saw": 1},
+    },
+    {
+        "task_id": "market-cleanup",
+        "name": "Clean Up the Marketplace",
+        "requirements": {"debris": 5, "weed": 5},
+        "tools": {"shovel": 1, "scythe": 1},
+    },
+    {
+        "task_id": "rebuild-market",
+        "name": "Rebuild the Marketplace",
+        "requirements": {"wood": 15, "brick": 15, "nails": 10},
+        "tools": {"hammer": 1, "saw": 1},
+    },
+    {
+        "task_id": "build-administration",
+        "name": "Build the Administration Building",
+        "requirements": {"wood": 15, "brick": 20, "stone": 10},
+        "tools": {"hammer": 1},
+    },
+    {
+        "task_id": "build-defenses",
+        "name": "Build the Castle Gate and Watchtowers",
+        "requirements": {"stone": 20, "brick": 20, "wood": 10},
+        "tools": {"hammer": 1},
+    },
+    {
+        "task_id": "restore-nature",
+        "name": "Restore the Nature",
+        "requirements": {"weed": 10, "repair_kit": 2},
+        "tools": {"scythe": 1, "scissors": 1},
     },
 )
 
@@ -183,12 +228,19 @@ def complete_city_stage(city_id, user_data_id):
                WHERE user_data_id = ? AND city_id = ?""",
             (stage_number + 1, user_data_id, city_id),
         )
+        new_achievements = []
+
+        # İlk şehir restorasyon görevi tamamlandığında
+        if stage_number == 0:
+            if award_achievement(conn, user_data_id, "tree_of_life"):
+                new_achievements.append("tree_of_life")
         conn.commit()
         return {
             "success": True,
             "message": f"{stage['name']} completed!",
             "stage": stage_number + 1,
             "task_id": stage["task_id"],
+            "new_achievements": new_achievements,
         }, 200
     except Exception:
         conn.rollback()
@@ -217,8 +269,10 @@ def place_city_decoration(city_id, slot_id, decoration_id, user_data_id):
         ).fetchone()
         if progress is None or progress["stage"] < len(REBUILD_STAGES):
             conn.rollback()
-            return {"success": False, "message": "Rebuild the Shelter before decorating."}, 400
-
+        return {
+         "success": False,
+         "message": "Complete all Green Valley restoration stages before decorating."
+        }, 400
         occupied = conn.execute(
             """SELECT 1 FROM city_decorations
                WHERE user_data_id = ? AND city_id = ? AND slot_id = ?""",

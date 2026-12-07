@@ -11,7 +11,7 @@ const cityPreviewImage = document.querySelector(".city-preview-cover");
 const activeCityNameLabel = document.getElementById("activeCityName");
 const cityAssetBase = new URL(".", cityMapImage.src);
 const cityOptions = {
-    "Green Valley": { image: "green_valley.png", frame: "city_frame_ivy.png" },
+    "Green Valley": { image: "stage_01.png", frame: "city_frame_ivy.png" },
     "Crystal Village": { image: "Cyristal_Village_HD.png", frame: "cyristal_village_transparent.png" },
     "Dark Thorn": { image: "Dark_Thorn_village_HD.png", frame: "dark_thorn_transparent.png" }
 };

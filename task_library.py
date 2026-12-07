@@ -9,6 +9,7 @@ CATEGORIES = [
     {"id": "sensory_reset", "name": "Sensory Reset", "description": "Reconnect with your surroundings through your senses."},
     {"id": "creative_breaks", "name": "Creative Breaks", "description": "Low-pressure creative activities away from study work."},
     {"id": "cognitive_mini_games", "name": "Cognitive Mini-Games", "description": "Tiny attention, memory and puzzle challenges."},
+    {"id": "dance_movement", "name": "Dance & Movement", "description": "Fun movement breaks to refresh your energy."},
 ]
 
 
@@ -44,6 +45,35 @@ TASKS = [
     {"id": "CG06", "title": "Mini Sudoku", "category": "cognitive_mini_games", "duration": 3, "xp": 20, "description": "Try a small 4×4 Sudoku puzzle. The playable puzzle is a placeholder for now."},
     {"id": "CG07", "title": "Remember the sequence", "category": "cognitive_mini_games", "duration": 1, "xp": 10, "description": "Look at a short sequence of symbols, then repeat them in the same order."},
     {"id": "CG08", "title": "Grow your virtual plant", "category": "cognitive_mini_games", "duration": 1, "xp": 10, "description": "Water your virtual plant to help it grow. This is a gamified interaction, not a cognitive exercise."},
+    
+    {
+    "id": "DM01",
+    "title": "Freeze Dance",
+    "category": "dance_movement",
+    "duration": 2,
+    "xp": 15,
+    "description": "Dance while the music plays. Freeze when it stops!",
+    "game_type": "freeze_dance"
+    },
+    {
+    "id": "DM02",
+    "title": "Copy the Move",
+    "category": "dance_movement",
+    "duration": 2,
+    "xp": 15,
+    "description": "Follow a fun sequence of simple dance movements.",
+    "game_type": "move_sequence"
+    },
+    
+      {
+        "id": "CG09",
+        "title": "Quick Riddle",
+        "category": "cognitive_mini_games",
+        "duration": 1,
+        "xp": 10,
+        "description": "Solve a quick, playful riddle to give your mind a change of pace.",
+       "game_type": "riddle"
+      },
 ]
 
 
@@ -61,3 +91,5 @@ def get_catalog():
 def get_task(task_id):
     task = next((item for item in TASKS if item["id"] == task_id), None)
     return deepcopy(task) if task else None
+
+

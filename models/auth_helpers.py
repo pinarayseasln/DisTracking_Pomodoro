@@ -17,7 +17,10 @@ def get_current_user_data_id():
     conn = get_db()
     try:
         row = conn.execute("SELECT id FROM user_data WHERE user_id = ?", (user_id,)).fetchone()
-        return row["id"] if row else None
+        data_id = row["id"] if row else None
+        print(f"[DEBUG] Current user_data_id: {data_id}")
+        return data_id
+        
     finally:
         conn.close()
 

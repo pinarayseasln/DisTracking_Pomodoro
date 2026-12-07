@@ -1,356 +1,484 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DisTracking</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
 
-<body>
+  <body>
+    <header class="navbar">
+      <div class="brand">
+        <div class="brand-top">
+          <h1 class="logo">Dis<span>Tracking</span></h1>
 
-
-<header class="navbar">
-    <div class="brand">
-    <div class="brand-top">
-        <h1 class="logo">Dis<span>Tracking</span></h1>
-
-        <div class="brand-values">
+          <div class="brand-values">
             <span class="brand-dot"></span>
             <span>FOCUS</span>
             <span class="brand-dot"></span>
             <span>BUILD</span>
             <span class="brand-dot"></span>
             <span>GROW</span>
+          </div>
         </div>
-    </div>
 
-    <p class="tagline">
-        <em><b>Your productivity builds your world </b></em>
-    </p>
-</div>
-<nav class="top-actions">
-    <button class="nav-action" data-panel="todo" aria-label="To-do List">
-        <span class="nav-icon">🎯</span>
-        <span class="nav-label">To-do List</span>
-    </button>
+        <p class="tagline">
+          <em><b>Your productivity builds your world </b></em>
+        </p>
+      </div>
+      <nav class="top-actions">
+        <button class="nav-action" data-panel="todo" aria-label="To-do List">
+          <span class="nav-icon">🎯</span>
+          <span class="nav-label">To-do List</span>
+        </button>
 
-    <button class="nav-action" data-panel="themes" aria-label="Themes">
-        <span class="nav-icon">🎨</span>
-        <span class="nav-label">Themes</span>
-    </button>
+        <button class="nav-action" data-panel="themes" aria-label="Themes">
+          <span class="nav-icon">🎨</span>
+          <span class="nav-label">Themes</span>
+        </button>
 
-    <button class="nav-action" data-panel="friends" aria-label="Friends">
-        <span class="nav-icon">👥</span>
-        <span class="nav-label">Friends</span>
-    </button>
+        <button class="nav-action" data-panel="friends" aria-label="Friends">
+          <span class="nav-icon">👥</span>
+          <span class="nav-label">Friends</span>
+        </button>
 
-    <button class="nav-action" data-panel="market" aria-label="Market">
-        <span class="nav-icon">🛍️</span>
-        <span class="nav-label">Market</span>
-    </button>
+        <button class="nav-action" data-panel="market" aria-label="Market">
+          <span class="nav-icon">🛍️</span>
+          <span class="nav-label">Market</span>
+        </button>
 
-    <p><b>│</b></p>
-    <button class="nav-action profile-action" data-panel="profile" aria-label="Profile">
-        <span class="nav-icon">👤</span>
-        <span class="nav-label">Profile</span>
-    </button>
-</nav>
-</header>
+        <p><b>│</b></p>
+        <button
+          class="nav-action profile-action"
+          data-panel="profile"
+          aria-label="Profile"
+        >
+          <span class="nav-icon">👤</span>
+          <span class="nav-label">Profile</span>
+        </button>
+      </nav>
+    </header>
 
-
-<!-- TOP NAVIGATION PANEL -->
-<section class="top-panel" id="topPanel" hidden>
-    <div class="top-panel-header">
+    <!-- TOP NAVIGATION PANEL -->
+    <section class="top-panel" id="topPanel" hidden>
+      <div class="top-panel-header">
         <div>
-            <h2 id="topPanelTitle">Themes</h2>
-            <p id="topPanelDescription">Choose your workspace atmosphere</p>
+          <h2 id="topPanelTitle">Themes</h2>
+          <p id="topPanelDescription">Choose your workspace atmosphere</p>
         </div>
 
         <strong id="marketBalance" class="market-balance" hidden>
-    100 points
-</strong>
+          100 points
+        </strong>
         <button type="button" id="closeTopPanel" aria-label="Close panel">
-            ×
+          ×
         </button>
-    </div>
+      </div>
 
-    <div class="top-panel-content" id="topPanelContent">
-    </div>
-</section>
+      <div class="top-panel-content" id="topPanelContent"></div>
+    </section>
 
+    <main class="dashboard">
+      <!-- SOL PANEL -->
+      <aside class="left-panel">
+        <section class="card">
+          <div class="card-heading">
+            <h3>My City</h3>
+            <span>Level 1</span>
+          </div>
 
+          <button type="button" class="city-preview-button" id="openCityBtn">
+            <div class="city-preview-art">
+              <img
+                class="city-preview-cover"
+                src="{{ url_for('static', filename='city/green_valley/stage_01.png') }}"
+                alt="Green Valley city"
+                draggable="false"
+              />
+            </div>
+          </button>
 
-<main class="dashboard">
-
-    <!-- SOL PANEL -->
-    <aside class="left-panel">
+          <p>🌳 <span id="activeCityName">Green Valley</span></p>
+          <div class="island-preview-section">
+            <p class="island-section-title">Other islands</p>
+            <div class="island-preview-grid">
+              <button
+                type="button"
+                class="island-preview-card"
+                data-island-name="Crystal Village"
+                data-island-frame="cyristal_village_transparent.png"
+                data-island-image="Cyristal_Village_HD.png"
+              >
+                <span class="island-preview-art">
+                  <img
+                    class="island-preview-city"
+                    src="{{ url_for('static', filename='city/Cyristal_Village_HD.png') }}"
+                    alt="Crystal Village city"
+                  />
+                  <img
+                    class="island-preview-frame"
+                    src="{{ url_for('static', filename='city/cyristal_village_transparent.png') }}"
+                    alt=""
+                  /> </span
+                ><span>Crystal Village</span><small>Open to explore</small>
+              </button>
+              <button
+                type="button"
+                class="island-preview-card"
+                data-island-name="Dark Thorn"
+                data-island-frame="dark_thorn_transparent.png"
+                data-island-image="Dark_Thorn_village_HD.png"
+              >
+                <span class="island-preview-art">
+                  <img
+                    class="island-preview-city"
+                    src="{{ url_for('static', filename='city/Dark_Thorn_village_HD.png') }}"
+                    alt="Dark Thorn city"
+                  />
+                  <img
+                    class="island-preview-frame"
+                    src="{{ url_for('static', filename='city/dark_thorn_transparent.png') }}"
+                    alt=""
+                  /> </span
+                ><span>Dark Thorn</span><small>Open to explore</small>
+              </button>
+              <button
+                type="button"
+                class="island-preview-card"
+                data-island-name="Green Valley"
+                data-island-frame="city_frame_ivy.png"
+                data-island-image="stage_01.png"
+              >
+                <span class="island-preview-art">
+                  <img
+                    class="island-preview-city"
+                    src="{{ url_for('static', filename='city/green_valley/stage_01.png') }}"
+                    alt="Green Valley city"
+                  />
+                  <img
+                    class="island-preview-frame"
+                    src="{{ url_for('static', filename='city/city_frame_ivy.png') }}"
+                    alt=""
+                  /> </span
+                ><span>Green Valley</span><small>Open to explore</small>
+              </button>
+            </div>
+          </div>
+        </section>
 
         <section class="card">
-            <div class="card-heading">
-                <h3>My City</h3>
-                <span>Level 1</span>
+          <section class="ambient-panel">
+            <div class="ambient-header">
+              <div class="ambient-heading">
+                <span class="ambient-headphone">♫</span>
+                <h2>Music &amp; Ambience</h2>
+              </div>
+              <span class="ambient-equalizer" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i> <i></i><i></i><i></i><i></i>
+              </span>
             </div>
 
+            <div class="now-playing is-empty" id="nowPlaying">
+              <div class="sound-art" id="soundArt">♫</div>
 
-<button type="button" class="city-preview-button" id="openCityBtn">
-    <div class="city-preview-art">
-        <img
-            class="city-preview-cover"
-            src="{{ url_for('static', filename='city/green_valley.png') }}"
-            alt="Green Valley city"
-            draggable="false"
-        >
-    </div>
+              <div class="playing-info">
+                <h3 id="currentSoundTitle">Choose a sound or play music</h3>
+                <p id="currentSoundDescription">
+                  Your personal listening space
+                </p>
+                <span class="playing-badge" id="soundStatus">
+                  <span class="status-dot"></span>
+                  Nothing playing
+                </span>
+              </div>
 
-</button>
+              <div class="player-controls">
+                <button
+                  id="pauseSoundBtn"
+                  class="player-button pause-button"
+                  type="button"
+                  aria-label="Play or pause"
+                >
+                  ▶
+                </button>
+                <button
+                  id="stopSoundBtn"
+                  class="player-button stop-button"
+                  type="button"
+                  aria-label="Stop"
+                >
+                  ■
+                </button>
+                <button
+                  id="volumeToggleBtn"
+                  class="player-button volume-toggle-button"
+                  type="button"
+                  aria-label="Volume settings"
+                  aria-expanded="false"
+                >
+                  🔊
+                </button>
+              </div>
+            </div>
 
+            <div class="music-library-tabs">
+              <button
+                type="button"
+                class="music-library-tab active"
+                data-library-tab="my-music"
+              >
+                My Music
+              </button>
 
-            <p>🌳 <span id="activeCityName">Green Valley</span></p>
-            <div class="island-preview-section">
-                <p class="island-section-title">Other islands</p>
-                <div class="island-preview-grid">
-                    <button type="button" class="island-preview-card" data-island-name="Crystal Village" data-island-frame="cyristal_village_transparent.png" data-island-image="Cyristal_Village_HD.png">
-                        <span class="island-preview-art">
-                            <img class="island-preview-city" src="{{ url_for('static', filename='city/Cyristal_Village_HD.png') }}" alt="Crystal Village city">
-                            <img class="island-preview-frame" src="{{ url_for('static', filename='city/cyristal_village_transparent.png') }}" alt="">
-                        </span><span>Crystal Village</span><small>Open to explore</small>
+              <button
+                type="button"
+                class="music-library-tab"
+                data-library-tab="favorites"
+              >
+                ♥ Favorites
+              </button>
+            </div>
+
+            <div id="myMusicList" class="music-library-content">
+              <div class="sound-grid" id="soundGrid">
+                <div
+                  class="sound-card"
+                  data-sound="cat"
+                  data-title="Cat"
+                  data-description="Soft purring"
+                >
+                  <span class="sound-card-icon">🐈</span>
+                  <div class="sound-card-info">
+                    <span class="sound-card-name">Cat</span>
+                    <span class="sound-card-description">Soft purring</span>
+                  </div>
+                  <div class="sound-card-actions">
+                    <button
+                      type="button"
+                      class="sound-play-btn"
+                      aria-label="Play Cat"
+                    >
+                      ▶
                     </button>
-                    <button type="button" class="island-preview-card" data-island-name="Dark Thorn" data-island-frame="dark_thorn_transparent.png" data-island-image="Dark_Thorn_village_HD.png">
-                        <span class="island-preview-art">
-                            <img class="island-preview-city" src="{{ url_for('static', filename='city/Dark_Thorn_village_HD.png') }}" alt="Dark Thorn city">
-                            <img class="island-preview-frame" src="{{ url_for('static', filename='city/dark_thorn_transparent.png') }}" alt="">
-                        </span><span>Dark Thorn</span><small>Open to explore</small>
+                    <button
+                      type="button"
+                      class="sound-favorite-btn"
+                      aria-label="Favorite Cat"
+                      aria-pressed="false"
+                    >
+                      ♡
                     </button>
-                    <button type="button" class="island-preview-card" data-island-name="Green Valley" data-island-frame="city_frame_ivy.png" data-island-image="green_valley.png">
-                        <span class="island-preview-art">
-                            <img class="island-preview-city" src="{{ url_for('static', filename='city/green_valley.png') }}" alt="Green Valley city">
-                            <img class="island-preview-frame" src="{{ url_for('static', filename='city/city_frame_ivy.png') }}" alt="">
-                        </span><span>Green Valley</span><small>Open to explore</small>
-                    </button>
+                  </div>
                 </div>
+
+                <div
+                  class="sound-card"
+                  data-sound="rain"
+                  data-title="Rain"
+                  data-description="Calm atmosphere"
+                >
+                  <span class="sound-card-icon">🌧️</span>
+                  <div class="sound-card-info">
+                    <span class="sound-card-name">Rain</span>
+                    <span class="sound-card-description">Calm atmosphere</span>
+                  </div>
+                  <div class="sound-card-actions">
+                    <button
+                      type="button"
+                      class="sound-play-btn"
+                      aria-label="Play Rain"
+                    >
+                      ▶
+                    </button>
+                    <button
+                      type="button"
+                      class="sound-favorite-btn"
+                      aria-label="Favorite Rain"
+                      aria-pressed="false"
+                    >
+                      ♡
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  class="sound-card"
+                  data-sound="fire"
+                  data-title="Fire"
+                  data-description="Warm and cozy"
+                >
+                  <span class="sound-card-icon">🔥</span>
+                  <div class="sound-card-info">
+                    <span class="sound-card-name">Fire</span>
+                    <span class="sound-card-description">Warm and cozy</span>
+                  </div>
+                  <div class="sound-card-actions">
+                    <button
+                      type="button"
+                      class="sound-play-btn"
+                      aria-label="Play Fire"
+                    >
+                      ▶
+                    </button>
+                    <button
+                      type="button"
+                      class="sound-favorite-btn"
+                      aria-label="Favorite Fire"
+                      aria-pressed="false"
+                    >
+                      ♡
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  class="sound-card"
+                  data-sound="forest"
+                  data-title="Forest"
+                  data-description="Peaceful nature"
+                >
+                  <span class="sound-card-icon">🌲</span>
+                  <div class="sound-card-info">
+                    <span class="sound-card-name">Forest</span>
+                    <span class="sound-card-description">Peaceful nature</span>
+                  </div>
+                  <div class="sound-card-actions">
+                    <button
+                      type="button"
+                      class="sound-play-btn"
+                      aria-label="Play Forest"
+                    >
+                      ▶
+                    </button>
+                    <button
+                      type="button"
+                      class="sound-favorite-btn"
+                      aria-label="Favorite Forest"
+                      aria-pressed="false"
+                    >
+                      ♡
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  class="sound-card"
+                  data-sound="meditation"
+                  data-title="Meditation"
+                  data-description="Relax and breathe"
+                >
+                  <span class="sound-card-icon">🧘</span>
+                  <div class="sound-card-info">
+                    <span class="sound-card-name">Meditation</span>
+                    <span class="sound-card-description"
+                      >Relax and breathe</span
+                    >
+                  </div>
+                  <div class="sound-card-actions">
+                    <button
+                      type="button"
+                      class="sound-play-btn"
+                      aria-label="Play Meditation"
+                    >
+                      ▶
+                    </button>
+                    <button
+                      type="button"
+                      class="sound-favorite-btn"
+                      aria-label="Favorite Meditation"
+                      aria-pressed="false"
+                    >
+                      ♡
+                    </button>
+                  </div>
+                </div>
+
+                <!-- PURCHASED MUSIC -->
+                <div id="ownedMusicList" class="owned-music-list"></div>
+              </div>
             </div>
 
+            <!-- FAVORITES -->
+            <div id="favoritesList" class="music-library-content" hidden>
+              <div class="favorites-scroll-list">
+                <!-- Purchased music favorites -->
+                <div id="favoriteTracksList">
+                  <p class="music-library-empty">
+                    Your favorite tracks will appear here.
+                  </p>
+                </div>
+
+                <!-- Ambient sound favorites -->
+                <div id="ambientFavoritesList">
+                  <h3>Ambient Sounds</h3>
+                  <p class="music-library-empty">
+                    Your favorite ambient sounds will appear here.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Ambient audio files --><!--MÜZİKLER-->
+          <audio
+            id="catAudio"
+            src="{{ url_for('static', filename='audio/Cat.mp3') }}"
+            loop
+          ></audio>
+
+          <audio
+            id="rainAudio"
+            src="{{ url_for('static', filename='audio/Rain.mp3') }}"
+            loop
+          ></audio>
+
+          <audio
+            id="fireAudio"
+            src="{{ url_for('static', filename='audio/Fire.mp3') }}"
+            loop
+          ></audio>
+
+          <audio
+            id="forestAudio"
+            src="{{ url_for('static', filename='audio/Forest.mp3') }}"
+            loop
+          ></audio>
+
+          <audio
+            id="meditationAudio"
+            src="{{ url_for('static', filename='audio/Meditation.mp3') }}"
+            loop
+          ></audio>
         </section>
+      </aside>
 
-        <section class="card">
-
-
-
-<section class="ambient-panel">
-    <div class="ambient-header">
-        <div class="ambient-heading">
-            <span class="ambient-headphone">♫</span>
-            <h2>Music &amp; Ambience</h2>
-        </div>
-       <span class="ambient-equalizer" aria-hidden="true">
-    <i></i><i></i><i></i><i></i><i></i>
-    <i></i><i></i><i></i><i></i>
-</span>
-    </div>
-
-<div class="now-playing is-empty" id="nowPlaying">
-    <div class="sound-art" id="soundArt">♫</div>
-
-    <div class="playing-info">
-        <h3 id="currentSoundTitle">Choose a sound or play music</h3>
-        <p id="currentSoundDescription">
-            Your personal listening space
-        </p>
-        <span class="playing-badge" id="soundStatus">
-            <span class="status-dot"></span>
-            Nothing playing
-        </span>
-    </div>
-
-    <div class="player-controls">
-        <button id="pauseSoundBtn" class="player-button pause-button"
-                type="button" aria-label="Play or pause">
-            ▶
-        </button>
-        <button id="stopSoundBtn" class="player-button stop-button"
-                type="button" aria-label="Stop">
-            ■
-        </button>
-        <button id="volumeToggleBtn"
-        class="player-button volume-toggle-button"
-        type="button"
-        aria-label="Volume settings"
-        aria-expanded="false">
-        🔊
-       </button>
-    </div>
-</div>
-
-
-<div class="music-library-tabs">
-    <button
-        type="button"
-        class="music-library-tab active"
-        data-library-tab="my-music"
-    >
-        My Music
-    </button>
-
-    <button
-        type="button"
-        class="music-library-tab"
-        data-library-tab="favorites"
-    >
-        ♥ Favorites
-    </button>
-</div>
-
-<div id="myMusicList" class="music-library-content">
-    <div class="sound-grid" id="soundGrid">
-
-    <div class="sound-card" data-sound="cat"
-         data-title="Cat" data-description="Soft purring">
-        <span class="sound-card-icon">🐈</span>
-        <div class="sound-card-info">
-            <span class="sound-card-name">Cat</span>
-            <span class="sound-card-description">Soft purring</span>
-        </div>
-        <div class="sound-card-actions">
-            <button type="button" class="sound-play-btn" aria-label="Play Cat">▶</button>
-            <button type="button" class="sound-favorite-btn" aria-label="Favorite Cat" aria-pressed="false"> ♡ </button>
-        </div>
-    </div>
-
-    <div class="sound-card" data-sound="rain"
-         data-title="Rain" data-description="Calm atmosphere">
-        <span class="sound-card-icon">🌧️</span>
-        <div class="sound-card-info">
-            <span class="sound-card-name">Rain</span>
-            <span class="sound-card-description">Calm atmosphere</span>
-        </div>
-        <div class="sound-card-actions">
-            <button type="button" class="sound-play-btn" aria-label="Play Rain">▶</button>
-            <button type="button" class="sound-favorite-btn" aria-label="Favorite Rain" aria-pressed="false">♡</button>
-        </div>
-    </div>
-
-    <div class="sound-card" data-sound="fire"
-         data-title="Fire" data-description="Warm and cozy">
-        <span class="sound-card-icon">🔥</span>
-        <div class="sound-card-info">
-            <span class="sound-card-name">Fire</span>
-            <span class="sound-card-description">Warm and cozy</span>
-        </div>
-        <div class="sound-card-actions">
-            <button type="button" class="sound-play-btn" aria-label="Play Fire">▶</button>
-            <button type="button" class="sound-favorite-btn" aria-label="Favorite Fire" aria-pressed="false">♡</button>
-        </div>
-    </div>
-
-    <div class="sound-card" data-sound="forest"
-         data-title="Forest" data-description="Peaceful nature">
-        <span class="sound-card-icon">🌲</span>
-        <div class="sound-card-info">
-            <span class="sound-card-name">Forest</span>
-            <span class="sound-card-description">Peaceful nature</span>
-        </div>
-        <div class="sound-card-actions">
-            <button type="button" class="sound-play-btn" aria-label="Play Forest">▶</button>
-            <button type="button" class="sound-favorite-btn" aria-label="Favorite Forest" aria-pressed="false">♡</button>
-        </div>
-    </div>
-
-    <div class="sound-card" data-sound="meditation"
-         data-title="Meditation" data-description="Relax and breathe">
-        <span class="sound-card-icon">🧘</span>
-        <div class="sound-card-info">
-            <span class="sound-card-name">Meditation</span>
-            <span class="sound-card-description">Relax and breathe</span>
-        </div>
-        <div class="sound-card-actions">
-            <button type="button" class="sound-play-btn" aria-label="Play Meditation">▶</button>
-            <button type="button" class="sound-favorite-btn" aria-label="Favorite Meditation" aria-pressed="false">♡</button>
-        </div>
-        </div>
-
-    <!-- PURCHASED MUSIC -->
-    <div id="ownedMusicList" class="owned-music-list"></div>
-
-    </div>
-</div>
-
-
-
-<!-- FAVORITES -->
-<div id="favoritesList" class="music-library-content" hidden>
-
-    <div class="favorites-scroll-list">
-
-        <!-- Purchased music favorites -->
-        <div id="favoriteTracksList">
-            <p class="music-library-empty">
-                Your favorite tracks will appear here.
-            </p>
-        </div>
-
-        <!-- Ambient sound favorites -->
-        <div id="ambientFavoritesList">
-            <h3>Ambient Sounds</h3>
-            <p class="music-library-empty">
-                Your favorite ambient sounds will appear here.
-            </p>
-        </div>
-
-    </div>
-
-</div>
-
-</section>
-
-<!-- Ambient audio files --><!--MÜZİKLER-->
- <audio id="catAudio"
-       src="{{ url_for('static', filename='audio/Cat.mp3') }}"
-       loop></audio>
-
-<audio id="rainAudio"
-       src="{{ url_for('static', filename='audio/Rain.mp3') }}"
-       loop></audio>
-
-<audio id="fireAudio"
-       src="{{ url_for('static', filename='audio/Fire.mp3') }}"
-       loop></audio>
-
-<audio id="forestAudio"
-       src="{{ url_for('static', filename='audio/Forest.mp3') }}"
-       loop></audio>
-
-<audio id="meditationAudio"
-       src="{{ url_for('static', filename='audio/Meditation.mp3') }}"
-       loop></audio>
-
-
-
-
-
-        </section>
-
-    </aside>
-
-
-    <!-- ORTA PANEL -->
-    <section class="timer-panel">
-
+      <!-- ORTA PANEL -->
+      <section class="timer-panel">
         <div class="timer-modes">
-            <button class="selected" data-mode="focus">Focus</button>
-            <button data-mode="short">Short Break</button>
-            <button data-mode="long">Long Break</button>
+          <button class="selected" data-mode="focus">Focus</button>
+          <button data-mode="short">Short Break</button>
+          <button data-mode="long">Long Break</button>
         </div>
 
         <div class="duration-setting">
-            <label for="focusMinutes">Concentration time (minutes)</label>
-            <input id="focusMinutes" type="number" min="1" max="180" step="1" value="25">
+          <label for="focusMinutes">Concentration time (minutes)</label>
+          <input
+            id="focusMinutes"
+            type="number"
+            min="1"
+            max="180"
+            step="1"
+            value="25"
+          />
         </div>
 
         <label class="sound-setting" for="completionSound">
-            <input id="completionSound" type="checkbox">
-            <span>Completion sound (off by default)</span>
+          <input id="completionSound" type="checkbox" />
+          <span>Completion sound (off by default)</span>
         </label>
 
         <div class="timer" id="timer">25:00</div>
@@ -358,316 +486,497 @@
         <p>Session 1 / 4 · Deep Work</p>
 
         <div class="timer-actions">
-            <button class="start" id="startBtn">Start</button>
-            <button class="reset" id="resetBtn">Reset</button>
+          <button class="start" id="startBtn">Start</button>
+          <button class="reset" id="resetBtn">Reset</button>
         </div>
 
-        <button type="button" id="focusMusicBtn" class="focus-music-button" hidden>
-        🎵 Music & Ambience
+        <button
+          type="button"
+          id="focusMusicBtn"
+          class="focus-music-button"
+          hidden
+        >
+          🎵 Music & Ambience
         </button>
 
-        <p class="timer-notice" id="timerNotice" role="status" aria-live="polite" hidden></p>
+        <p
+          class="timer-notice"
+          id="timerNotice"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></p>
 
-        <button class="distraction" id="lostFocusBtn"> <b>EMERGENCY BUTTON!</b></button>
+        <button class="distraction" id="lostFocusBtn">
+          <b>EMERGENCY BUTTON!</b>
+        </button>
 
         <p class="motivation">
-            Having a little trouble focusing? Let’s figure it out together.
+          Having a little trouble focusing? Let’s figure it out together.
         </p>
+      </section>
 
-    </section>
-
-
-    <!-- SAĞ PANEL -->
-    <aside class="right-panel">
-
-
+      <!-- SAĞ PANEL -->
+      <aside class="right-panel">
         <section class="card">
-            <div class="card-heading">
-                <h3>Workroom</h3>
-                <span>1 person</span>
-            </div>
+          <div class="card-heading">
+            <h3>Workroom</h3>
+            <span>1 person</span>
+          </div>
 
-            <div class="friend">
-                <span class="avatar green">B</span>
-                <span>Me</span>
-                <span>Focus</span>
-            </div>
+          <div class="friend">
+            <span class="avatar green">B</span>
+            <span>Me</span>
+            <span>Focus</span>
+          </div>
 
-            <button class="invite">Invite Friend</button>
+          <button class="invite">Invite Friend</button>
         </section>
 
         <section class="card">
-            <div class="card-heading">
-                <h3>Market</h3>
-                <strong id="marketPoints">{{ points }} points</strong>
-            </div>
+          <div class="card-heading">
+            <h3>Market</h3>
+            <strong id="marketPoints">{{ points }} points</strong>
+          </div>
 
-            <p>Earn 1 point for every minute of completed focus.</p>
+          <p>Earn 1 point for every minute of completed focus.</p>
 
-            <h4>Sounds</h4>
-            <div class="market-item">🎵 Lofi piano <span>120 points</span></div>
-            <div class="market-item">🌲 forest morning <span>150 points</span></div>
+          <h4>Sounds</h4>
+          <div class="market-item">🎵 Lofi piano <span>120 points</span></div>
+          <div class="market-item">
+            🌲 forest morning <span>150 points</span>
+          </div>
 
-            <h4>Backgrounds</h4>
-            <div class="background-options">
-                <div class="background warm"></div>
-                <div class="background rainy"></div>
-                <div class="background night"></div>
-            </div>
+          <h4>Backgrounds</h4>
+          <div class="background-options">
+            <div class="background warm"></div>
+            <div class="background rainy"></div>
+            <div class="background night"></div>
+          </div>
         </section>
+      </aside>
+    </main>
 
-    </aside>
-
-</main>
-
-
-<!-- CITY WINDOW -->
-<div class="city-overlay" id="cityOverlay" hidden>
-    <section class="city-window city-frame-window" aria-label="City view">
-
+    <!-- CITY WINDOW -->
+    <div class="city-overlay" id="cityOverlay" hidden>
+      <section class="city-window city-frame-window" aria-label="City view">
         <div class="city-main-scene" id="cityMapViewport">
+          <div class="city-map-world" id="cityMapWorld">
+            <img
+              id="cityMapImage"
+              src="{{ url_for('static', filename='city/green_valley/stage_01.png') }}"
+              alt="Green Valley"
+              draggable="false"
+            />
 
-            <div class="city-map-world" id="cityMapWorld">
+            <img
+              src="{{ url_for('static', filename='city/green_valley/green_valley_fog_farm.png') }}"
+              class="city-fog-layer"
+              alt=""
+              id="farmFogLayer"
+              draggable="false"
+            />
 
-                <img
-                    src="{{ url_for('static', filename='city/green_valley.png') }}"
-                    alt="Green Valley"
-                    draggable="false"
-                >
+            <img
+              src="{{ url_for('static', filename='city/green_valley/fog_market.png') }}"
+              class="city-fog-layer"
+              id="marketFogLayer"
+              alt=""
+              draggable="false"
+            />
 
-                <img
-                    src="{{ url_for('static', filename='city/green_valley_fog_farm.png') }}"
-                    class="city-fog-layer"
-                    alt=""
-                    draggable="false"
-                >
+            <div
+              class="city-decoration-world"
+              id="cityDecorationWorld"
+              aria-label="City decorations"
+            ></div>
+          </div>
 
-                <div
-                    class="city-decoration-world"
-                    id="cityDecorationWorld"
-                    aria-label="City decorations"
-                ></div>
+          <!-- TASK TOGGLE BUTTON -->
+          <button
+            type="button"
+            class="city-task-toggle city-interactive"
+            id="cityTaskToggle"
+            aria-expanded="false"
+            aria-controls="cityRebuildPanel"
+            hidden
+          >
+            📜 Tasks
+          </button>
 
+          <!-- TASK PANEL -->
+          <section
+            class="city-rebuild-panel city-interactive"
+            id="cityRebuildPanel"
+            aria-live="polite"
+            hidden
+          >
+            <div class="city-rebuild-heading">
+              <strong>Green Valley Restoration</strong>
+              <small id="cityRebuildStage">Loading</small>
+
+              <!-- CLOSE BUTTON -->
+              <button
+                type="button"
+                class="city-task-close"
+                id="cityTaskClose"
+                aria-label="Close tasks"
+              >
+                ×
+              </button>
             </div>
 
-            <!-- TASK TOGGLE BUTTON -->
-            <button
-                type="button"
-                class="city-task-toggle city-interactive"
-                id="cityTaskToggle"
-                aria-expanded="false"
-                aria-controls="cityRebuildPanel"
-                hidden
-            >
-                📜 Tasks
-            </button>
-
-            <!-- TASK PANEL -->
-            <section
-                class="city-rebuild-panel city-interactive"
-                id="cityRebuildPanel"
-                aria-live="polite"
-                hidden
+            <small class="city-completed-tasks" id="cityCompletedTasks"
+              >0/3 tasks complete</small
             >
 
-
-
-                <div class="city-rebuild-heading">
-                    <strong>Green Valley Restoration</strong>
-                    <small id="cityRebuildStage">Loading</small>
-
-                     <!-- CLOSE BUTTON -->
-                    <button
-                        type="button"
-                        class="city-task-close"
-                        id="cityTaskClose"
-                        aria-label="Close tasks"
-                    >×</button>
-
-                </div>
-
-                <small
-                    class="city-completed-tasks"
-                    id="cityCompletedTasks"
-                >0/3 tasks complete</small>
-
-
-               <!-- ACTIVE TASK CARD -->
+            <!-- ACTIVE TASK CARD -->
             <div class="city-active-task">
+              <small class="city-task-number" id="cityTaskNumber"> 01 </small>
 
-                <small class="city-task-number" id="cityTaskNumber">
-                01
+              <h3 id="cityTaskTitle">Clear the Weeds</h3>
+
+              <p class="city-requirements-title">Requirements</p>
+
+              <p id="cityTaskRequirements" hidden></p>
+
+              <div class="city-task-inventory" id="cityTaskInventory"></div>
+
+              <div class="city-task-footer">
+                <small class="city-market-hint">
+                  Buy missing items in Market.
                 </small>
 
-                <h3 id="cityTaskTitle">Clear the Weeds</h3>
-
-                 <p class="city-requirements-title">Requirements</p>
-
-                 <p id="cityTaskRequirements" hidden></p>
-
-                 <div
-                class="city-task-inventory"
-                id="cityTaskInventory"
-                ></div>
-
-                <div class="city-task-footer">
-                   <small class="city-market-hint">
-                       Buy missing items in Market.
-                    </small>
-
-                    <button
-                        type="button"
-                        class="city-task-button"
-                        id="completeCityStage"
-                        disabled>
-                       Complete
-                    </button>
-                </div>
-
+                <button
+                  type="button"
+                  class="city-task-button"
+                  id="completeCityStage"
+                  disabled
+                >
+                  Complete
+                </button>
+              </div>
             </div>
 
             <!-- COMPLETED TASKS -->
             <div class="city-completed-section">
-
-             <div class="city-completed-list" id="cityCompletedList"></div>
-             </div>
+              <div class="city-completed-list" id="cityCompletedList"></div>
+            </div>
 
             <p
-             class="city-rebuild-message"
-             id="cityRebuildMessage"
-             role="status"
-             ></p>
+              class="city-rebuild-message"
+              id="cityRebuildMessage"
+              role="status"
+            ></p>
 
-                <section
-                    class="city-decoration-picker"
-                    id="cityDecorationPicker"
-                    hidden
-                >
-                    <label for="cityDecorationChoice">
-                        Place a decoration
-                    </label>
+            <section
+              class="city-decoration-picker"
+              id="cityDecorationPicker"
+              hidden
+            >
+              <label for="cityDecorationChoice"> Place a decoration </label>
 
-                    <select id="cityDecorationChoice">
-                        <option value="">Choose owned decoration</option>
-                    </select>
+              <select id="cityDecorationChoice">
+                <option value="">Choose owned decoration</option>
+              </select>
 
-                    <small>Choose an empty marked spot on the map.</small>
-                </section>
-
+              <small>Choose an empty marked spot on the map.</small>
             </section>
-
-            <!-- MAP DRAG HINT -->
-            <div class="map-drag-hint">
-                Drag to explore
-            </div>
-
+          </section>
         </div>
-
+        <!-- city-main-scene kapanışı -->
         <img
-            class="city-frame-art"
-            src="{{ url_for('static', filename='city/city_frame_ivy.png') }}"
-            id="cityFrameImage"
-            alt=""
-            aria-hidden="true"
-            draggable="false"
-        >
+          class="city-frame-art"
+          src="{{ url_for('static', filename='city/green_valley/city_frame_ivy.png') }}"
+          id="cityFrameImage"
+          alt=""
+          aria-hidden="true"
+          draggable="false"
+        />
 
-        <h2 class="city-island-name" id="cityIslandName">
-            Green Valley
-        </h2>
-
-
-
-
+        <h2 class="city-island-name" id="cityIslandName">Green Valley</h2>
 
         <div class="city-stat-overlay" aria-label="City status">
-            <div class="city-stat-item" data-stat="happiness">
-                <strong class="city-stat-value">0%</strong>
-                <span class="city-stat-meter"><i></i></span>
-            </div>
-            <div class="city-stat-item" data-stat="hunger">
-                <strong class="city-stat-value">0%</strong>
-                <span class="city-stat-meter"><i></i></span>
-            </div>
-            <div class="city-stat-item" data-stat="energy">
-                <strong class="city-stat-value">0%</strong>
-                <span class="city-stat-meter"><i></i></span>
-            </div>
-            <div class="city-stat-item" data-stat="health">
-                <strong class="city-stat-value">0%</strong>
-                <span class="city-stat-meter"><i></i></span>
-            </div>
-            <div class="city-stat-item" data-stat="water">
-                <strong class="city-stat-value">0%</strong>
-                <span class="city-stat-meter"><i></i></span>
-            </div>
-            <div class="city-stat-item" data-stat="population">
-                <strong class="city-stat-value">0</strong>
-                <span class="city-stat-meter"><i></i></span>
-            </div>
+          <div class="city-stat-item" data-stat="happiness">
+            <strong class="city-stat-value">0%</strong>
+            <span class="city-stat-meter"><i></i></span>
+          </div>
+          <div class="city-stat-item" data-stat="hunger">
+            <strong class="city-stat-value">0%</strong>
+            <span class="city-stat-meter"><i></i></span>
+          </div>
+          <div class="city-stat-item" data-stat="energy">
+            <strong class="city-stat-value">0%</strong>
+            <span class="city-stat-meter"><i></i></span>
+          </div>
+          <div class="city-stat-item" data-stat="health">
+            <strong class="city-stat-value">0%</strong>
+            <span class="city-stat-meter"><i></i></span>
+          </div>
+          <div class="city-stat-item" data-stat="water">
+            <strong class="city-stat-value">0%</strong>
+            <span class="city-stat-meter"><i></i></span>
+          </div>
+          <div class="city-stat-item" data-stat="population">
+            <strong class="city-stat-value">0</strong>
+            <span class="city-stat-meter"><i></i></span>
+          </div>
         </div>
 
         <button
-            type="button"
-            id="closeCityBtn"
-            class="city-frame-close"
-            aria-label="Close city"
+          type="button"
+          id="closeCityBtn"
+          class="city-frame-close"
+          aria-label="Close city"
         ></button>
-    </section>
-</div>
-<footer>
-    - Every minute you focus today builds the person you'll be tomorrow -
-</footer>
-
-<dialog class="focus-reset-screen" id="focusResetScreen" aria-labelledby="focusResetTitle">
-    <div class="focus-reset-card">
-        <div class="focus-reset-header">
-            <p class="focus-reset-eyebrow">TASKS · FOCUS RESET</p>
-            <div class="focus-reset-header-actions">
-                <span class="focus-reset-badge">Break mode</span>
-                <button class="focus-reset-close" id="closeFocusReset" type="button" aria-label="Close">&times;</button>
-            </div>
-        </div>
-        <section id="taskChoiceStep">
-            <h2 class="focus-reset-title" id="focusResetTitle">Let's find a task for you.</h2>
-            <p class="focus-reset-subtitle">What do you need right now?</p>
-            <div class="focus-reset-feelings" role="group" aria-label="Choose why you lost focus">
-                <button class="feeling-option" type="button" data-feeling="mentally_tired" aria-pressed="false"><span class="feeling-emoji" aria-hidden="true">😴</span><span class="feeling-copy"><strong>Mentally tired</strong><small>I need a moment to rest.</small></span><span class="feeling-check" aria-hidden="true">✓</span></button>
-                <button class="feeling-option" type="button" data-feeling="distracted" aria-pressed="false"><span class="feeling-emoji" aria-hidden="true">🌿</span><span class="feeling-copy"><strong>Distracted</strong><small>I want to reconnect with what's around me.</small></span><span class="feeling-check" aria-hidden="true">✓</span></button>
-                <button class="feeling-option" type="button" data-feeling="anxious" aria-pressed="false"><span class="feeling-emoji" aria-hidden="true">🌬️</span><span class="feeling-copy"><strong>Anxious or overwhelmed</strong><small>I want to slow down and gather my thoughts.</small></span><span class="feeling-check" aria-hidden="true">✓</span></button>
-                <button class="feeling-option" type="button" data-feeling="need_movement" aria-pressed="false"><span class="feeling-emoji" aria-hidden="true">🚶</span><span class="feeling-copy"><strong>I need movement</strong><small>I'd like to get out of my chair.</small></span><span class="feeling-check" aria-hidden="true">✓</span></button>
-                <button class="feeling-option" type="button" data-feeling="creative_break" aria-pressed="false"><span class="feeling-emoji" aria-hidden="true">🎨</span><span class="feeling-copy"><strong>I want a creative break</strong><small>Something playful and low pressure.</small></span><span class="feeling-check" aria-hidden="true">✓</span></button>
-                <button class="feeling-option" type="button" data-feeling="brain_game" aria-pressed="false"><span class="feeling-emoji" aria-hidden="true">🧩</span><span class="feeling-copy"><strong>I want a brain game</strong><small>A tiny memory or puzzle challenge.</small></span><span class="feeling-check" aria-hidden="true">✓</span></button>
-            </div>
-            <hr class="focus-reset-divider">
-            <h3 class="focus-reset-duration-title">How much time can you take?</h3>
-            <div class="focus-reset-durations" role="group" aria-label="Break duration">
-                <button type="button" data-reset-duration="1" aria-pressed="false">1 min</button>
-                <button class="is-selected" type="button" data-reset-duration="3" aria-pressed="true">3 min</button>
-                <button type="button" data-reset-duration="5" aria-pressed="false">5 min</button>
-            </div>
-            <p class="task-flow-error" id="taskFlowError" role="alert" hidden></p>
-            <button class="focus-reset-return" id="getTaskBtn" type="button">Suggest a task <span aria-hidden="true">→</span></button>
-        </section>
-        <section class="recommended-task" id="taskResultStep" hidden aria-live="polite">
-            <p class="task-category-label" id="recommendedCategory"></p>
-            <h2 class="focus-reset-title" id="recommendedTitle"></h2>
-            <p class="recommended-description" id="recommendedDescription"></p>
-            <div class="task-reward-row"><span id="recommendedDuration"></span><strong id="recommendedXp"></strong></div>
-            <p class="task-flow-error" id="taskCompleteMessage" role="status" hidden></p>
-            <div class="task-result-actions">
-                <button class="task-complete-button" id="completeTaskBtn" type="button">Complete task</button>
-                <button class="task-try-again" id="tryAnotherTaskBtn" type="button">Try another task</button>
-                <button class="task-choose-again" id="chooseTaskAgainBtn" type="button">Choose another reason</button>
-            </div>
-        </section>
-        <button class="focus-reset-return focus-reset-return-secondary" id="returnToTimer" type="button">Back to timer <span aria-hidden="true">→</span></button>
+      </section>
     </div>
-</dialog>
-<div class="modal-overlay" id="completionModal">
-    <div class="completion-modal">
+    <footer>
+      - Every minute you focus today builds the person you'll be tomorrow -
+    </footer>
+
+    <dialog
+      class="focus-reset-screen"
+      id="focusResetScreen"
+      aria-labelledby="focusResetTitle"
+    >
+      <div class="focus-reset-card">
+        <div class="focus-reset-header">
+          <p class="focus-reset-eyebrow">TASKS · FOCUS RESET</p>
+          <div class="focus-reset-header-actions">
+            <span class="focus-reset-badge">Break mode</span>
+            <button
+              class="focus-reset-close"
+              id="closeFocusReset"
+              type="button"
+              aria-label="Close"
+            >
+              &times;
+            </button>
+          </div>
+        </div>
+
+        <section id="taskChoiceStep">
+          <h2 class="focus-reset-title" id="focusResetTitle">
+            Let's find the right break for you.
+          </h2>
+
+          <p class="focus-reset-subtitle">
+            First, tell us why you need a break right now.
+          </p>
+
+          <div
+            class="focus-reset-feelings"
+            role="group"
+            aria-label="Why do you need a break?"
+          >
+            <button
+              class="feeling-option"
+              type="button"
+              data-feeling="distracted"
+              aria-pressed="false"
+            >
+              <span class="feeling-emoji">🧠</span>
+              <span class="feeling-copy">
+                <strong>My attention is drifting</strong>
+                <small>I can't stay focused.</small>
+              </span>
+              <span class="feeling-check">✓</span>
+            </button>
+
+            <button
+              class="feeling-option"
+              type="button"
+              data-feeling="mentally_tired"
+              aria-pressed="false"
+            >
+              <span class="feeling-emoji">🔋</span>
+              <span class="feeling-copy">
+                <strong>I'm mentally tired</strong>
+                <small>My mind needs a rest.</small>
+              </span>
+              <span class="feeling-check">✓</span>
+            </button>
+
+            <button
+              class="feeling-option"
+              type="button"
+              data-feeling="physically_tired"
+              aria-pressed="false"
+            >
+              <span class="feeling-emoji">💪</span>
+              <span class="feeling-copy">
+                <strong>I'm physically tired</strong>
+                <small>I need to move or relax.</small>
+              </span>
+              <span class="feeling-check">✓</span>
+            </button>
+
+            <button
+              class="feeling-option"
+              type="button"
+              data-feeling="bored"
+              aria-pressed="false"
+            >
+              <span class="feeling-emoji">😩</span>
+              <span class="feeling-copy">
+                <strong>I'm feeling bored</strong>
+                <small>I need something fun.</small>
+              </span>
+              <span class="feeling-check">✓</span>
+            </button>
+
+            <button
+              class="feeling-option"
+              type="button"
+              data-feeling="studying_too_long"
+              aria-pressed="false"
+            >
+              <span class="feeling-emoji">📚</span>
+              <span class="feeling-copy">
+                <strong>I've been studying too long</strong>
+                <small>I need a proper break.</small>
+              </span>
+              <span class="feeling-check">✓</span>
+            </button>
+
+            <button
+              class="feeling-option"
+              type="button"
+              data-feeling="other"
+              aria-pressed="false"
+            >
+              <span class="feeling-emoji">💭</span>
+              <span class="feeling-copy">
+                <strong>Other</strong>
+                <small>Something else is going on.</small>
+              </span>
+              <span class="feeling-check">✓</span>
+            </button>
+          </div>
+
+          <hr class="focus-reset-divider" />
+
+          <h3 class="focus-reset-duration-title">
+            How much time can you take?
+          </h3>
+
+          <div
+            class="focus-reset-durations"
+            role="group"
+            aria-label="Break duration"
+          >
+            <button type="button" data-reset-duration="1" aria-pressed="false">
+              1 min
+            </button>
+
+            <button
+              class="is-selected"
+              type="button"
+              data-reset-duration="3"
+              aria-pressed="true"
+            >
+              3 min
+            </button>
+
+            <button type="button" data-reset-duration="5" aria-pressed="false">
+              5 min
+            </button>
+          </div>
+
+          <p class="task-flow-error" id="taskFlowError" role="alert" hidden></p>
+
+          <button class="focus-reset-return" id="getTaskBtn" type="button">
+            Find my reset <span aria-hidden="true">→</span>
+          </button>
+        </section>
+
+        <section
+          id="taskSuggestionsStep"
+          class="recommended-task"
+          hidden
+          aria-live="polite"
+        >
+          <p class="task-category-label" id="suggestionsReasonLabel"></p>
+
+          <h2 class="focus-reset-title">Let's find a reset for you! ✨</h2>
+
+          <p class="recommended-description" id="suggestionsIntro">
+            Here are some activities picked for you.
+          </p>
+
+          <div id="taskSuggestionsGrid" class="task-suggestions-grid"></div>
+
+          <p
+            id="taskSuggestionsError"
+            class="task-flow-error"
+            role="alert"
+            hidden
+          ></p>
+
+          <button type="button" class="task-choose-again" id="changeReasonBtn">
+            ← Change my reason
+          </button>
+        </section>
+
+        <section
+          class="recommended-task"
+          id="taskResultStep"
+          hidden
+          aria-live="polite"
+        >
+          <p class="task-category-label" id="recommendedCategory"></p>
+          <h2 class="focus-reset-title" id="recommendedTitle"></h2>
+          <p class="recommended-description" id="recommendedDescription"></p>
+          <div
+            id="taskGameArea"
+            class="task-game-area"
+            aria-live="polite"
+            hidden
+          ></div>
+          <div class="task-reward-row">
+            <span id="recommendedDuration"></span
+            ><strong id="recommendedXp"></strong>
+          </div>
+          <p
+            class="task-flow-error"
+            id="taskCompleteMessage"
+            role="status"
+            hidden
+          ></p>
+          <div class="task-result-actions">
+            <button
+              class="task-complete-button"
+              id="completeTaskBtn"
+              type="button"
+            >
+              Complete task
+            </button>
+            <button class="task-try-again" id="tryAnotherTaskBtn" type="button">
+              Try another task
+            </button>
+            <button
+              class="task-choose-again"
+              id="chooseTaskAgainBtn"
+              type="button"
+            >
+              Choose another reason
+            </button>
+          </div>
+        </section>
+        <button
+          class="focus-reset-return focus-reset-return-secondary"
+          id="returnToTimer"
+          type="button"
+        >
+          Back to timer <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </dialog>
+    <div class="modal-overlay" id="completionModal">
+      <div class="completion-modal">
         <button class="modal-close" id="modalCloseBtn" type="button">
-            &times;
+          &times;
         </button>
 
         <div class="modal-icon">✨</div>
@@ -675,41 +984,62 @@
         <p class="modal-eyebrow">SESSION COMPLETED</p>
         <h2 id="modalTitle">Great work!</h2>
         <p class="modal-description" id="modalDescription">
-            You completed your focus session.
+          You completed your focus session.
         </p>
 
         <div class="points-earned">
-            <span>+</span>
-            <strong id="earnedPoints">10</strong>
-            <span>points</span>
+          <span>+</span>
+          <strong id="earnedPoints">10</strong>
+          <span>points</span>
         </div>
 
         <p class="total-points">
-            Total points: <strong id="modalTotalPoints">0</strong>
+          Total points: <strong id="modalTotalPoints">0</strong>
         </p>
 
         <button class="modal-continue" id="modalContinueBtn" type="button">
-            Continue
+          Continue
         </button>
+      </div>
     </div>
-</div>
 
-<div class="auth-required-overlay" id="authRequiredModal" hidden role="dialog" aria-modal="true" aria-labelledby="authRequiredTitle">
-    <div class="auth-required-card">
-        <button class="auth-required-close" id="authRequiredClose" type="button" aria-label="Close">&times;</button>
+    <div
+      class="auth-required-overlay"
+      id="authRequiredModal"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="authRequiredTitle"
+    >
+      <div class="auth-required-card">
+        <button
+          class="auth-required-close"
+          id="authRequiredClose"
+          type="button"
+          aria-label="Close"
+        >
+          &times;
+        </button>
         <div class="auth-required-lock" aria-hidden="true">🔒</div>
         <p class="auth-required-eyebrow">ACCOUNT REQUIRED</p>
         <h2 id="authRequiredTitle">Bu özelliği kullanmak için giriş yap</h2>
-        <p>İlerlemeni kaydet, şehrini geliştir ve arkadaşlarınla bağlantı kur.</p>
-        <button class="auth-required-google" id="authGoogleButton" type="button"><span aria-hidden="true">G</span> Google ile devam et</button>
+        <p>
+          İlerlemeni kaydet, şehrini geliştir ve arkadaşlarınla bağlantı kur.
+        </p>
+        <button
+          class="auth-required-google"
+          id="authGoogleButton"
+          type="button"
+        >
+          <span aria-hidden="true">G</span> Google ile devam et
+        </button>
         <small>Misafir olarak gezmeye devam edebilirsin.</small>
+      </div>
     </div>
-</div>
 
-<script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
-
-
-
-
-</body>
+    <script
+      type="module"
+      src="{{ url_for('static', filename='js/main.js') }}"
+    ></script>
+  </body>
 </html>
