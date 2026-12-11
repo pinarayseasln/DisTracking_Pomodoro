@@ -63,32 +63,39 @@ topPanelContent.addEventListener("click", (event) => {
 const selectedTheme = themeButton.dataset.themeChoice;
 const isMarketPreview = themeButton.closest('[data-market-panel="themes"]');
 
-if (!isMarketPreview) {
-  fetch("/api/market/catalog")
-    .then((response) => response.json())
-    .then((data) => {
-      const ownedThemes = new Set(data.themes || ["woods"]);
+// Market cards are previews only. Never save an unpurchased preview.
+if (isMarketPreview) {
+  applySiteTheme(selectedTheme, false);
 
-      if (!ownedThemes.has(selectedTheme)) {
-        return;
-      }
+  topPanelContent.querySelectorAll(".theme-card").forEach((card) => {
+    const isSelected = card.dataset.themeChoice === selectedTheme;
+    card.classList.toggle("selected", isSelected);
 
-      applySiteTheme(selectedTheme);
-    })
-    .catch((error) => console.error("Theme check failed:", error));
+    const label = card.querySelector("small");
+    if (label) {
+      label.textContent = isSelected ? "Previewing" : "Preview theme";
+    }
+  });
 
   return;
 }
 
-applySiteTheme(selectedTheme, false);
+// Outside the market, only owned themes can be activated permanently.
+fetch("/api/market/catalog")
+  .then((response) => response.json())
+  .then((data) => {
+    ownedThemes = new Set(data.themes || []);
 
-  topPanelContent.querySelectorAll(".theme-card").forEach((card) => {
-    const isSelected = card.dataset.themeChoice === selectedTheme;
+    if (!ownedThemes.has(selectedTheme)) {
+      restoreSavedTheme();
+      return;
+    }
 
-    card.classList.toggle("selected", isSelected);
-    card.querySelector("small").textContent = isSelected
-      ? "Currently selected"
-      : "Select theme";
+    applySiteTheme(selectedTheme, true);
+  })
+  .catch((error) => {
+    console.error("Theme activation failed:", error);
+    restoreSavedTheme();
   });
 });
 

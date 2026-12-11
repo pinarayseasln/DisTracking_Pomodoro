@@ -113,6 +113,12 @@ THEME_IDS = {
     "faithful-love",
     "death-flower",
     "dawn-sailboat",
+    "cozy-room",
+    "clear-terrain",
+    "camping-in-the-forest",
+    "billiard-lounge",
+    "japan-streets",
+    "ying-yang",
 }
 
 

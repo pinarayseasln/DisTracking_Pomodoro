@@ -13,7 +13,7 @@ def test_market_catalog_has_buildings_and_rebuild_items(client):
     assert "shelter" not in {item["building_type"] for item in data["buildings"]}
     assert {
         "wood", "brick", "weed", "debris", "weed_tool", "shovel",
-        "stone", "nails", "hammer", "saw", "repair_kit",
+        "stone", "nails", "hammer", "saw", "repair_kit", "scythe", "scissors",
         "fountain", "tree", "flower_bed",
     } == {item["item_id"] for item in data["items"]}
     assert all(item["quantity"] == 0 for item in data["items"])
@@ -21,6 +21,9 @@ def test_market_catalog_has_buildings_and_rebuild_items(client):
 
 def test_buy_market_item_updates_inventory_and_points(client):
     conn = get_db()
+    conn.execute(
+        "INSERT OR IGNORE INTO user_achievements (user_data_id, achievement_id) VALUES (1, 'royal_crown')"
+    )
     conn.execute("UPDATE user_data SET points = 30 WHERE id = 1")
     conn.commit()
     conn.close()

@@ -420,21 +420,23 @@ def cancel_session(session_id):
         conn.close()
 
 
-def complete_pomodoro(session_id):
+def complete_pomodoro(session_id, defer_reward=False):
+    """Close a full timer session. Focus Chain points can be deferred.
+
+    When defer_reward is True, the completed Focus session remains unclaimed
+    until reward_focus_chain() pays the combined focus time.
+    """
     conn = get_db()
 
     try:
         owner_id = _get_owner_data_id(conn)
-
         if owner_id is None:
             return {"success": False, "error": "User data not found."}, 401
 
         is_guest = owner_id < 0
-
         conn.execute("BEGIN IMMEDIATE")
 
         timer_session = _get_owned_session(conn, session_id, owner_id)
-
         if timer_session is None:
             conn.rollback()
             return {"success": False, "error": "Session not found."}, 404
@@ -446,10 +448,7 @@ def complete_pomodoro(session_id):
                 "error": "Session is not eligible for completion."
             }, 409
 
-        timer_session, stale = _checkpoint(
-            conn, timer_session, time.time()
-        )
-
+        timer_session, stale = _checkpoint(conn, timer_session, time.time())
         if stale:
             conn.commit()
             return {
@@ -466,50 +465,48 @@ def complete_pomodoro(session_id):
                 "session": _session_payload(timer_session)
             }, 409
 
+        is_focus = timer_session["mode"] == "focus"
+        should_defer = bool(defer_reward and is_focus)
         earned_points = 0
         new_achievements = []
         completed_at = time.time()
 
-        # Award points and achievements only for signed-in focus sessions.
-        if timer_session["mode"] == "focus" and not is_guest:
-            earned_points = timer_session["duration_seconds"] // 60 * 2
+        if is_focus and not is_guest:
+            if not should_defer:
+                earned_points = int(timer_session["duration_seconds"] // 60) * 2
+                conn.execute("""
+                    UPDATE user_data
+                    SET points = points + ?,
+                        completed_sessions = completed_sessions + 1
+                    WHERE id = ?
+                """, (earned_points, owner_id))
 
-            conn.execute("""
-                UPDATE user_data
-                SET points = points + ?,
-                    completed_sessions = completed_sessions + 1
-                WHERE id = ?
-            """, (earned_points, owner_id))
-
-            # First completed focus Pomodoro
+            # Achievements still unlock when a full Focus Pomodoro completes.
             if award_achievement(conn, owner_id, "phoenix"):
                 new_achievements.append("phoenix")
-                earned_points += ACHIEVEMENT_REWARD_POINTS
+                if not should_defer:
+                    earned_points += ACHIEVEMENT_REWARD_POINTS
 
-            # Completed between 00:00 and 05:00 (Türkiye time)
             turkey_time = datetime.fromtimestamp(
-                completed_at,
-                timezone(timedelta(hours=3))
+                completed_at, timezone(timedelta(hours=3))
             )
-
             if 0 <= turkey_time.hour < 5:
                 if award_achievement(conn, owner_id, "obsidian_moon"):
                     new_achievements.append("obsidian_moon")
-                    earned_points += ACHIEVEMENT_REWARD_POINTS
+                    if not should_defer:
+                        earned_points += ACHIEVEMENT_REWARD_POINTS
 
-        # Complete the timer session for both guests and signed-in users.
+        # Deferred Focus rows stay unclaimed (rewarded=0) for chain settlement.
         conn.execute("""
             UPDATE pomodoro_sessions
             SET status = 'completed',
                 rewarded = ?,
                 completed_at = ?,
                 heartbeat_at = NULL
-            WHERE id = ?
-              AND user_data_id = ?
-              AND status = 'running'
-              AND rewarded = 0
+            WHERE id = ? AND user_data_id = ?
+              AND status = 'running' AND rewarded = 0
         """, (
-            1 if timer_session["mode"] == "focus" and not is_guest else 0,
+            0 if should_defer else (1 if is_focus and not is_guest else 0),
             completed_at,
             session_id,
             owner_id
@@ -517,12 +514,12 @@ def complete_pomodoro(session_id):
 
         conn.commit()
 
-        # Guests do not have a user_data row.
         if is_guest:
             return {
                 "success": True,
                 "guest": True,
                 "earned_points": 0,
+                "points_pending": should_defer,
                 "new_achievements": []
             }, 200
 
@@ -538,9 +535,134 @@ def complete_pomodoro(session_id):
             "points": user["points"],
             "completed_sessions": user["completed_sessions"],
             "earned_points": earned_points,
+            "points_pending": should_defer,
             "new_achievements": new_achievements
         }, 200
 
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
 
+
+def reward_focus_chain(session_ids):
+    """Pay one combined reward for owned, not-yet-claimed Focus sessions."""
+    if not isinstance(session_ids, list):
+        return {"success": False, "error": "Session IDs must be a list."}, 400
+    if len(session_ids) > 24:
+        return {"success": False, "error": "Too many sessions to claim."}, 400
+
+    unique_ids = []
+    for value in session_ids:
+        if not isinstance(value, str) or not value.strip() or len(value) > 64:
+            return {"success": False, "error": "Invalid focus session ID."}, 400
+        if value not in unique_ids:
+            unique_ids.append(value)
+
+    conn = get_db()
+    try:
+        owner_id = _get_owner_data_id(conn)
+        if owner_id is None:
+            return {"success": False, "error": "User data not found."}, 401
+
+        is_guest = owner_id < 0
+        conn.execute("BEGIN IMMEDIATE")
+
+        rows = []
+        if unique_ids:
+            placeholders = ",".join("?" for _ in unique_ids)
+            rows = conn.execute(
+                f"""SELECT * FROM pomodoro_sessions
+                    WHERE user_data_id = ? AND id IN ({placeholders})""",
+                (owner_id, *unique_ids)
+            ).fetchall()
+
+        if len(rows) != len(unique_ids):
+            conn.rollback()
+            return {
+                "success": False,
+                "error": "One or more focus sessions could not be found."
+            }, 404
+
+        unclaimed = []
+        for row in rows:
+            if row["mode"] != "focus":
+                conn.rollback()
+                return {"success": False, "error": "Only focus sessions can be claimed."}, 400
+            if row["rewarded"]:
+                continue
+            if row["status"] not in ("completed", "paused", "cancelled"):
+                conn.rollback()
+                return {
+                    "success": False,
+                    "error": "Pause or complete the active focus session before claiming."
+                }, 409
+            unclaimed.append(row)
+
+        focus_seconds = sum(
+            max(0.0, min(float(row["elapsed_seconds"]), float(row["duration_seconds"])))
+            for row in unclaimed
+        )
+        focus_seconds = int(focus_seconds)
+        # Preserve the current project reward rate: 2 points for each full
+        # minute of total Focus time. Break sessions are never submitted here.
+        earned_points = (focus_seconds // 60) * 2
+        completed_focus_sessions = sum(
+            1 for row in unclaimed
+            if row["status"] == "completed"
+            and float(row["elapsed_seconds"]) >= float(row["duration_seconds"])
+        )
+
+        if not is_guest and unclaimed:
+            conn.execute("""
+                UPDATE user_data
+                SET points = points + ?,
+                    completed_sessions = completed_sessions + ?
+                WHERE id = ?
+            """, (earned_points, completed_focus_sessions, owner_id))
+
+        # Mark the claim in the same transaction as the balance update.
+        # A paused partial session is closed so it no longer blocks a new timer.
+        for row in unclaimed:
+            conn.execute("""
+                UPDATE pomodoro_sessions
+                SET rewarded = 1,
+                    status = CASE WHEN status = 'paused' THEN 'cancelled' ELSE status END,
+                    heartbeat_at = NULL
+                WHERE id = ? AND user_data_id = ? AND rewarded = 0
+            """, (row["id"], owner_id))
+
+        conn.commit()
+
+        if is_guest:
+            return {
+                "success": True,
+                "guest": True,
+                "earned_points": 0,
+                "focus_seconds": focus_seconds,
+                "completed_focus_sessions": completed_focus_sessions,
+                "points": None,
+                "completed_sessions": None
+            }, 200
+
+        user = conn.execute("""
+            SELECT points, completed_sessions
+            FROM user_data
+            WHERE id = ?
+        """, (owner_id,)).fetchone()
+        return {
+            "success": True,
+            "guest": False,
+            "earned_points": earned_points,
+            "focus_seconds": focus_seconds,
+            "completed_focus_sessions": completed_focus_sessions,
+            "points": user["points"],
+            "completed_sessions": user["completed_sessions"]
+        }, 200
+
+    except Exception:
+        conn.rollback()
+        raise
     finally:
         conn.close()

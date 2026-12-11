@@ -269,10 +269,10 @@ def place_city_decoration(city_id, slot_id, decoration_id, user_data_id):
         ).fetchone()
         if progress is None or progress["stage"] < len(REBUILD_STAGES):
             conn.rollback()
-        return {
-         "success": False,
-         "message": "Complete all Green Valley restoration stages before decorating."
-        }, 400
+            return {
+                "success": False,
+                "message": "Complete all Green Valley restoration stages before decorating."
+            }, 400
         occupied = conn.execute(
             """SELECT 1 FROM city_decorations
                WHERE user_data_id = ? AND city_id = ? AND slot_id = ?""",

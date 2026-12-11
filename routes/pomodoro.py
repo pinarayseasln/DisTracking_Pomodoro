@@ -8,6 +8,7 @@ from models.pomodoro_model import (
     pause_session as pause_session_model,
     resume_session as resume_session_model,
     start_session as start_session_model,
+    reward_focus_chain as reward_focus_chain_model,
 )
 
 pomodoro_bp = Blueprint("pomodoro", __name__)
@@ -57,4 +58,14 @@ def reset_session():
 
 @pomodoro_bp.route("/api/pomodoro/complete", methods=["POST"])
 def complete_pomodoro():
-    return _response(complete_pomodoro_model(_payload().get("session_id")))
+    payload = _payload()
+    return _response(complete_pomodoro_model(
+        payload.get("session_id"),
+        defer_reward=bool(payload.get("defer_reward", False)),
+    ))
+
+
+@pomodoro_bp.route("/api/pomodoro/focus-chain/reward", methods=["POST"])
+def reward_focus_chain():
+    payload = _payload()
+    return _response(reward_focus_chain_model(payload.get("session_ids", [])))

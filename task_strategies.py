@@ -1,4 +1,4 @@
-"""Strategy Pattern implementation for focus-reset task recommendations."""
+"""Strategy and Factory Patterns for focus-reset task recommendations."""
 
 import random
 from abc import ABC, abstractmethod
@@ -64,8 +64,8 @@ class CognitiveGameStrategy(CategoryStrategy):
         super().__init__("cognitive_mini_games")
 
 
-class TaskRecommendationContext:
-    """Select and execute the strategy that matches the selected focus state."""
+class TaskRecommendationStrategyFactory:
+    """Create the strategy that matches a user's selected focus state."""
 
     STRATEGIES = {
         "mentally_tired": MindfulnessStrategy,
@@ -76,15 +76,19 @@ class TaskRecommendationContext:
         "brain_game": CognitiveGameStrategy,
     }
 
-    def __init__(self, strategy):
-        self.strategy = strategy
-
     @classmethod
-    def for_need(cls, need):
+    def create(cls, need):
         strategy_type = cls.STRATEGIES.get(need)
         if strategy_type is None:
             return None
-        return cls(strategy_type())
+        return strategy_type()
+
+
+class TaskRecommendationContext:
+    """Execute a task recommendation strategy selected by the caller."""
+
+    def __init__(self, strategy):
+        self.strategy = strategy
 
     def recommend(self, max_duration=5, exclude_ids=None):
         return self.strategy.recommend(max_duration=max_duration, exclude_ids=exclude_ids)

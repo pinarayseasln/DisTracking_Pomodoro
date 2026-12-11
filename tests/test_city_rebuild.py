@@ -1,4 +1,5 @@
 from database.db import get_db
+from models.city import REBUILD_STAGES
 
 
 def add_stock(item_id, quantity):
@@ -17,32 +18,32 @@ def add_stock(item_id, quantity):
 def test_green_valley_rebuild_requires_tools_and_consumables(client):
     response = client.post("/api/cities/green-valley/rebuild/complete")
     assert response.status_code == 400
-    assert "Weed Tool" in response.get_json()["message"]
+    assert "Shovel" in response.get_json()["message"]
+    assert "Debris" in response.get_json()["message"]
 
-    add_stock("weed_tool", 1)
-    add_stock("weed", 10)
+    add_stock("shovel", 1)
+    add_stock("debris", 5)
     response = client.post("/api/cities/green-valley/rebuild/complete")
     assert response.status_code == 200
-    assert response.get_json()["task_id"] == "clear-weeds"
+    assert response.get_json()["task_id"] == "city-cleanup"
 
     state = client.get("/api/cities/green-valley/rebuild").get_json()
     assert state["stage"] == 1
-    assert state["inventory"]["weed"] == 0
-    assert state["inventory"]["weed_tool"] == 1
-    assert [task["task_id"] for task in state["completed_tasks"]] == ["clear-weeds"]
+    assert state["inventory"]["debris"] == 0
+    assert state["inventory"]["shovel"] == 1
+    assert [task["task_id"] for task in state["completed_tasks"]] == ["city-cleanup"]
 
 
 def test_rebuild_stages_are_ordered_and_consume_only_required_materials(client):
-    add_stock("weed_tool", 1)
-    add_stock("weed", 10)
-    add_stock("shovel", 1)
-    add_stock("debris", 5)
-    add_stock("wood", 10)
-    add_stock("brick", 10)
+    # Stock the first three stages' consumables and reusable tools.
+    for item_id, quantity in {
+        "debris": 10, "wood": 15, "brick": 10, "stone": 10,
+        "shovel": 1, "hammer": 1, "saw": 1, "scythe": 1,
+    }.items():
+        add_stock(item_id, quantity)
 
-    for expected_stage, task_id in enumerate(
-        ("clear-weeds", "remove-debris", "rebuild-shelter"), start=1
-    ):
+    expected_ids = [stage["task_id"] for stage in REBUILD_STAGES[:3]]
+    for expected_stage, task_id in enumerate(expected_ids, start=1):
         response = client.post("/api/cities/green-valley/rebuild/complete")
         assert response.status_code == 200
         assert response.get_json()["stage"] == expected_stage
@@ -50,14 +51,17 @@ def test_rebuild_stages_are_ordered_and_consume_only_required_materials(client):
 
     state = client.get("/api/cities/green-valley/rebuild").get_json()
     assert state["stage"] == 3
-    assert state["inventory"]["weed_tool"] == 1
-    assert state["inventory"]["shovel"] == 1
+    assert state["inventory"]["debris"] == 0
+    # The second stage consumes 15 wood and 10 brick.
     assert state["inventory"]["wood"] == 0
     assert state["inventory"]["brick"] == 0
 
 
 def test_market_unique_tools_cannot_be_bought_twice(client):
     conn = get_db()
+    conn.execute(
+        "INSERT OR IGNORE INTO user_achievements (user_data_id, achievement_id) VALUES (1, 'royal_crown')"
+    )
     conn.execute("UPDATE user_data SET points = 500 WHERE id = 1")
     conn.commit()
     conn.close()
@@ -77,32 +81,37 @@ def test_market_unique_tools_cannot_be_bought_twice(client):
     assert owned["quantity"] == 1
 
 
-def test_decorations_unlock_after_shelter_and_use_fixed_slots(client):
+def test_decorations_unlock_after_all_stages_and_use_fixed_slots(client):
     conn = get_db()
     conn.execute("UPDATE user_data SET points = 500 WHERE id = 1")
     conn.commit()
     conn.close()
-    locked_purchase = client.post(
-        "/api/market/items/buy",
-        json={"item_id": "tree"},
-    )
-    assert locked_purchase.status_code == 400
 
+    locked_purchase = client.post("/api/market/items/buy", json={"item_id": "tree"})
+    assert locked_purchase.status_code == 400
     before_rebuild = client.post(
         "/api/cities/green-valley/decorations/place",
         json={"slot_id": "west-garden", "decoration_id": "tree"},
     )
     assert before_rebuild.status_code == 400
 
-    add_stock("weed_tool", 1)
-    add_stock("weed", 10)
-    add_stock("shovel", 1)
-    add_stock("debris", 5)
-    add_stock("wood", 10)
-    add_stock("brick", 10)
-    add_stock("tree", 1)
-    for _ in range(3):
-        assert client.post("/api/cities/green-valley/rebuild/complete").status_code == 200
+    # Add the total consumables needed for all 11 stages and one reusable copy
+    # of each tool. The decoration is already in stock for the placement check.
+    totals = {}
+    tools = {}
+    for stage in REBUILD_STAGES:
+        for item_id, quantity in stage["requirements"].items():
+            totals[item_id] = totals.get(item_id, 0) + quantity
+        for item_id, quantity in stage["tools"].items():
+            tools[item_id] = max(tools.get(item_id, 0), quantity)
+    for item_id, quantity in {**totals, **tools, "tree": 1}.items():
+        add_stock(item_id, quantity)
+
+    for expected_stage in range(1, len(REBUILD_STAGES) + 1):
+        response = client.post("/api/cities/green-valley/rebuild/complete")
+        assert response.status_code == 200
+        assert response.get_json()["stage"] == expected_stage
+
     market = client.get("/api/market/catalog").get_json()
     tree_item = next(item for item in market["items"] if item["item_id"] == "tree")
     assert tree_item["unlocked"] is True
@@ -124,9 +133,7 @@ def test_decorations_unlock_after_shelter_and_use_fixed_slots(client):
     assert invalid_slot.status_code == 400
 
     state = client.get("/api/cities/green-valley/rebuild").get_json()
-    assert state["decorations"] == [
-        {"slot_id": "west-garden", "decoration_id": "tree"}
-    ]
+    assert state["decorations"] == [{"slot_id": "west-garden", "decoration_id": "tree"}]
     assert state["inventory"]["tree"] == 0
 
 

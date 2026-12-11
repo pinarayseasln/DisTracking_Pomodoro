@@ -3,12 +3,40 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
+    <script>
+      // Add Flask-WTF's CSRF token to same-origin state-changing fetch requests.
+      // This runs before the application module and covers fetch calls in every JS file.
+      (() => {
+        const originalFetch = window.fetch.bind(window);
+        const safeMethods = new Set(["GET", "HEAD", "OPTIONS", "TRACE"]);
+
+        window.fetch = (input, init = {}) => {
+          const requestUrl = input instanceof Request ? input.url : input;
+          const requestMethod = (init.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
+          const target = new URL(requestUrl, window.location.href);
+
+          if (target.origin === window.location.origin && !safeMethods.has(requestMethod)) {
+            const token = document.querySelector('meta[name="csrf-token"]')?.content;
+            if (token) {
+              const headers = new Headers(init.headers || (input instanceof Request ? input.headers : undefined));
+              headers.set("X-CSRFToken", token);
+              init = { ...init, headers };
+            }
+          }
+
+          return originalFetch(input, init);
+        };
+      })();
+    </script>
     <title>DisTracking</title>
     <link
       rel="stylesheet"
-      href="{{ url_for('static', filename='style.css') }}"
+      href="{{ url_for('static', filename='style.css') }}?v=20261211-green-valley-full-image"
     />
-  </head>
+
+
+</head>
 
   <body>
     <header class="navbar">
@@ -100,52 +128,15 @@
                 draggable="false"
               />
             </div>
+            <span class="city-preview-label">
+              Explore your city <span aria-hidden="true">↗</span>
+            </span>
           </button>
 
           <p>🌳 <span id="activeCityName">Green Valley</span></p>
           <div class="island-preview-section">
             <p class="island-section-title">Other islands</p>
             <div class="island-preview-grid">
-              <button
-                type="button"
-                class="island-preview-card"
-                data-island-name="Crystal Village"
-                data-island-frame="cyristal_village_transparent.png"
-                data-island-image="Cyristal_Village_HD.png"
-              >
-                <span class="island-preview-art">
-                  <img
-                    class="island-preview-city"
-                    src="{{ url_for('static', filename='city/Cyristal_Village_HD.png') }}"
-                    alt="Crystal Village city"
-                  />
-                  <img
-                    class="island-preview-frame"
-                    src="{{ url_for('static', filename='city/cyristal_village_transparent.png') }}"
-                    alt=""
-                  /> </span
-                ><span>Crystal Village</span><small>Open to explore</small>
-              </button>
-              <button
-                type="button"
-                class="island-preview-card"
-                data-island-name="Dark Thorn"
-                data-island-frame="dark_thorn_transparent.png"
-                data-island-image="Dark_Thorn_village_HD.png"
-              >
-                <span class="island-preview-art">
-                  <img
-                    class="island-preview-city"
-                    src="{{ url_for('static', filename='city/Dark_Thorn_village_HD.png') }}"
-                    alt="Dark Thorn city"
-                  />
-                  <img
-                    class="island-preview-frame"
-                    src="{{ url_for('static', filename='city/dark_thorn_transparent.png') }}"
-                    alt=""
-                  /> </span
-                ><span>Dark Thorn</span><small>Open to explore</small>
-              </button>
               <button
                 type="button"
                 class="island-preview-card"
@@ -163,8 +154,57 @@
                     class="island-preview-frame"
                     src="{{ url_for('static', filename='city/city_frame_ivy.png') }}"
                     alt=""
-                  /> </span
-                ><span>Green Valley</span><small>Open to explore</small>
+                  />
+                </span>
+                <span>Green Valley</span><small>Open to explore</small>
+              </button>
+              <button
+                type="button"
+                class="island-preview-card coming-soon"
+                disabled
+                aria-disabled="true"
+                data-island-name="Crystal Village"
+                data-island-frame="cyristal_village_transparent.png"
+                data-island-image="Cyristal_Village_HD.png"
+              >
+                <span class="island-preview-art">
+                  <img
+                    class="island-preview-city"
+                    src="{{ url_for('static', filename='city/Cyristal_Village_HD.png') }}"
+                    alt="Crystal Village city"
+                  />
+                  <img
+                    class="island-preview-frame"
+                    src="{{ url_for('static', filename='city/cyristal_village_transparent.png') }}"
+                    alt=""
+                  />
+                  <span class="island-lock-overlay" aria-hidden="true" style="position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(12,8,22,.22);"><span style="width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,220,255,.78);border-radius:50%;background:rgba(24,15,38,.82);box-shadow:0 0 12px rgba(218,145,255,.38);font-size:16px;line-height:1;">🔒</span></span>
+                </span>
+                <span>Crystal Village</span><small class="island-coming-soon-label">Coming Soon</small>
+              </button>
+              <button
+                type="button"
+                class="island-preview-card coming-soon"
+                disabled
+                aria-disabled="true"
+                data-island-name="Dark Thorn"
+                data-island-frame="dark_thorn_transparent.png"
+                data-island-image="Dark_Thorn_village_HD.png"
+              >
+                <span class="island-preview-art">
+                  <img
+                    class="island-preview-city"
+                    src="{{ url_for('static', filename='city/Dark_Thorn_village_HD.png') }}"
+                    alt="Dark Thorn city"
+                  />
+                  <img
+                    class="island-preview-frame"
+                    src="{{ url_for('static', filename='city/dark_thorn_transparent.png') }}"
+                    alt=""
+                  />
+                  <span class="island-lock-overlay" aria-hidden="true" style="position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(12,8,22,.22);"><span style="width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,220,255,.78);border-radius:50%;background:rgba(24,15,38,.82);box-shadow:0 0 12px rgba(218,145,255,.38);font-size:16px;line-height:1;">🔒</span></span>
+                </span>
+                <span>Dark Thorn</span><small class="island-coming-soon-label">Coming Soon</small>
               </button>
             </div>
           </div>
@@ -458,23 +498,76 @@
 
       <!-- ORTA PANEL -->
       <section class="timer-panel">
-        <div class="timer-modes">
-          <button class="selected" data-mode="focus">Focus</button>
-          <button data-mode="short">Short Break</button>
-          <button data-mode="long">Long Break</button>
+        <!-- Legacy controls remain hidden so existing timer integrations keep working. -->
+        <div class="timer-legacy-controls" hidden>
+          <div class="timer-modes">
+            <button class="selected" data-mode="focus">Focus</button>
+            <button data-mode="short">Short Break</button>
+            <button data-mode="long">Long Break</button>
+          </div>
+
+          <div class="duration-setting">
+            <label for="focusMinutes">Concentration time (minutes)</label>
+            <input
+              id="focusMinutes"
+              type="number"
+              min="1"
+              max="180"
+              step="1"
+              value="25"
+            />
+          </div>
         </div>
 
-        <div class="duration-setting">
-          <label for="focusMinutes">Concentration time (minutes)</label>
-          <input
-            id="focusMinutes"
-            type="number"
-            min="1"
-            max="180"
-            step="1"
-            value="25"
-          />
-        </div>
+        <section class="focus-chain-root" id="focusChainRoot" hidden>
+          <header class="focus-chain-header">
+            <div class="focus-chain-heading">
+              <span class="focus-chain-link" aria-hidden="true">
+                <svg viewBox="0 0 40 40"><path d="M16 24 12 28a7 7 0 0 1-10-10l8-8a7 7 0 0 1 10 0M24 16l4-4a7 7 0 0 1 10 10l-8 8a7 7 0 0 1-10 0M13 27l14-14"/></svg>
+              </span>
+              <h2>Focus Chain</h2>
+              <span class="focus-chain-title-divider" aria-hidden="true"></span>
+              <span class="focus-chain-current" id="focusChainCurrent">Focus</span>
+            </div>
+
+            <div class="focus-chain-menu-wrap">
+              <button
+                type="button"
+                class="focus-chain-menu-trigger"
+                id="focusChainMenuBtn"
+                aria-label="Focus Chain options"
+                aria-expanded="false"
+              >•••</button>
+              <div class="focus-chain-menu" id="focusChainMenu" hidden>
+                <button type="button" data-chain-action="edit">Edit Chain</button>
+                <button type="button" data-chain-action="finish">Finish Chain &amp; Claim Points</button>
+                <button type="button" data-chain-action="delete">Delete Chain</button>
+              </div>
+            </div>
+          </header>
+
+          <div class="focus-chain-glass">
+            <div
+              class="focus-chain-progress"
+              id="focusChainProgress"
+              role="list"
+              aria-label="Focus Chain progress"
+            ></div>
+            <div
+              class="focus-chain-stages"
+              id="focusChainStages"
+              aria-label="Focus and break sequence"
+            ></div>
+          </div>
+
+          <div class="focus-chain-legend" aria-label="Focus Chain status legend">
+            <span><i class="legend-dot completed"></i>Completed</span>
+            <b aria-hidden="true"></b>
+            <span><i class="legend-dot current"></i>Current</span>
+            <b aria-hidden="true"></b>
+            <span><i class="legend-dot upcoming"></i>Upcoming</span>
+          </div>
+        </section>
 
         <label class="sound-setting" for="completionSound">
           <input id="completionSound" type="checkbox" />
@@ -483,7 +576,15 @@
 
         <div class="timer" id="timer">25:00</div>
 
-        <p>Session 1 / 4 · Deep Work</p>
+        <button
+          type="button"
+          class="focus-chain-create"
+          id="createFocusChainBtn"
+        >
+          <span aria-hidden="true">＋</span> Create Focus Chain
+        </button>
+
+        <p id="timerSessionLabel">Session 1 / 4 · Deep Work</p>
 
         <div class="timer-actions">
           <button class="start" id="startBtn">Start</button>
@@ -556,6 +657,68 @@
         </section>
       </aside>
     </main>
+
+    <!-- FOCUS CHAIN CONFIGURATION -->
+    <dialog class="focus-chain-dialog" id="focusChainDialog">
+      <form class="focus-chain-form" id="focusChainForm">
+        <div class="focus-chain-dialog-header">
+          <div>
+            <p class="focus-chain-dialog-eyebrow">CUSTOMIZE YOUR SESSION</p>
+            <h2 id="focusChainDialogTitle">Create Focus Chain</h2>
+          </div>
+          <button type="button" class="focus-chain-dialog-close" id="closeFocusChainDialog" aria-label="Close">×</button>
+        </div>
+
+        <div class="focus-chain-form-grid">
+          <label class="focus-chain-field">
+            <span>Pomodoro duration</span>
+            <div class="focus-chain-number">
+              <input id="chainFocusMinutes" type="number" min="1" max="180" value="25" required />
+              <span>min</span>
+            </div>
+          </label>
+
+          <label class="focus-chain-field">
+            <span>Number of Pomodoros</span>
+            <div class="focus-chain-number">
+              <input id="chainPomodoroCount" type="number" min="1" max="12" value="4" required />
+              <span>sessions</span>
+            </div>
+          </label>
+
+          <label class="focus-chain-field">
+            <span>Short Break duration</span>
+            <div class="focus-chain-number">
+              <input id="chainShortBreakMinutes" type="number" min="1" max="60" value="5" required />
+              <span>min</span>
+            </div>
+          </label>
+
+          <div class="focus-chain-field focus-chain-long-break-toggle">
+            <label for="chainLongBreakEnabled">Enable Long Break</label>
+            <label class="focus-chain-switch">
+              <input id="chainLongBreakEnabled" type="checkbox" />
+              <span class="focus-chain-switch-track"></span>
+            </label>
+          </div>
+
+          <label class="focus-chain-field focus-chain-long-break-field" id="chainLongBreakField" hidden>
+            <span>Long Break duration</span>
+            <div class="focus-chain-number">
+              <input id="chainLongBreakMinutes" type="number" min="1" max="90" value="15" disabled />
+              <span>min</span>
+            </div>
+          </label>
+        </div>
+
+        <p class="focus-chain-form-error" id="focusChainFormError" role="alert" hidden></p>
+
+        <div class="focus-chain-form-actions">
+          <button type="button" class="focus-chain-cancel" id="cancelFocusChainBtn">Cancel</button>
+          <button type="submit" class="focus-chain-save">Save Focus Chain</button>
+        </div>
+      </form>
+    </dialog>
 
     <!-- CITY WINDOW -->
     <div class="city-overlay" id="cityOverlay" hidden>
@@ -736,15 +899,15 @@
     </footer>
 
     <dialog
-      class="focus-reset-screen"
+      class="focus-reset-screen emergency-portal"
       id="focusResetScreen"
       aria-labelledby="focusResetTitle"
     >
-      <div class="focus-reset-card">
+      <div class="focus-reset-card emergency-portal-card">
         <div class="focus-reset-header">
-          <p class="focus-reset-eyebrow">TASKS · FOCUS RESET</p>
+          <p class="focus-reset-eyebrow">EMERGENCY PORTAL</p>
           <div class="focus-reset-header-actions">
-            <span class="focus-reset-badge">Break mode</span>
+            <span class="focus-reset-badge">Timer paused</span>
             <button
               class="focus-reset-close"
               id="closeFocusReset"
@@ -756,220 +919,50 @@
           </div>
         </div>
 
-        <section id="taskChoiceStep">
-          <h2 class="focus-reset-title" id="focusResetTitle">
-            Let's find the right break for you.
-          </h2>
+        <section id="portalHome">
+          <section id="portalFeelingStep" class="emergency-feeling-step">
+            <h2 class="focus-reset-title" id="focusResetTitle">How are you feeling?</h2>
+            <p class="focus-reset-subtitle">
+              Choose what best describes this moment. We'll suggest three little resets for you.
+            </p>
+            <div class="emergency-feeling-grid" id="emergencyFeelingGrid">
+              <button class="emergency-feeling-card" type="button" data-feeling="distracted" aria-pressed="false"><span>🌀</span><strong>My attention is drifting</strong><small>I can't stay focused.</small></button>
+              <button class="emergency-feeling-card" type="button" data-feeling="mentally_tired" aria-pressed="false"><span>🧠</span><strong>I'm mentally tired</strong><small>My mind needs a pause.</small></button>
+              <button class="emergency-feeling-card" type="button" data-feeling="physically_tired" aria-pressed="false"><span>😮‍💨</span><strong>I'm physically tired</strong><small>My body feels exhausted.</small></button>
+              <button class="emergency-feeling-card" type="button" data-feeling="bored" aria-pressed="false"><span>🥱</span><strong>I'm feeling bored</strong><small>I need something different.</small></button>
+              <button class="emergency-feeling-card" type="button" data-feeling="overwhelmed" aria-pressed="false"><span>🌧️</span><strong>I'm overwhelmed</strong><small>Everything feels like too much.</small></button>
+              <button class="emergency-feeling-card" type="button" data-feeling="screen_tired" aria-pressed="false"><span>👀</span><strong>My eyes need a break</strong><small>I've been staring at a screen.</small></button>
+            </div>
+          </section>
 
-          <p class="focus-reset-subtitle">
-            First, tell us why you need a break right now.
-          </p>
-
-          <div
-            class="focus-reset-feelings"
-            role="group"
-            aria-label="Why do you need a break?"
-          >
-            <button
-              class="feeling-option"
-              type="button"
-              data-feeling="distracted"
-              aria-pressed="false"
-            >
-              <span class="feeling-emoji">🧠</span>
-              <span class="feeling-copy">
-                <strong>My attention is drifting</strong>
-                <small>I can't stay focused.</small>
-              </span>
-              <span class="feeling-check">✓</span>
-            </button>
-
-            <button
-              class="feeling-option"
-              type="button"
-              data-feeling="mentally_tired"
-              aria-pressed="false"
-            >
-              <span class="feeling-emoji">🔋</span>
-              <span class="feeling-copy">
-                <strong>I'm mentally tired</strong>
-                <small>My mind needs a rest.</small>
-              </span>
-              <span class="feeling-check">✓</span>
-            </button>
-
-            <button
-              class="feeling-option"
-              type="button"
-              data-feeling="physically_tired"
-              aria-pressed="false"
-            >
-              <span class="feeling-emoji">💪</span>
-              <span class="feeling-copy">
-                <strong>I'm physically tired</strong>
-                <small>I need to move or relax.</small>
-              </span>
-              <span class="feeling-check">✓</span>
-            </button>
-
-            <button
-              class="feeling-option"
-              type="button"
-              data-feeling="bored"
-              aria-pressed="false"
-            >
-              <span class="feeling-emoji">😩</span>
-              <span class="feeling-copy">
-                <strong>I'm feeling bored</strong>
-                <small>I need something fun.</small>
-              </span>
-              <span class="feeling-check">✓</span>
-            </button>
-
-            <button
-              class="feeling-option"
-              type="button"
-              data-feeling="studying_too_long"
-              aria-pressed="false"
-            >
-              <span class="feeling-emoji">📚</span>
-              <span class="feeling-copy">
-                <strong>I've been studying too long</strong>
-                <small>I need a proper break.</small>
-              </span>
-              <span class="feeling-check">✓</span>
-            </button>
-
-            <button
-              class="feeling-option"
-              type="button"
-              data-feeling="other"
-              aria-pressed="false"
-            >
-              <span class="feeling-emoji">💭</span>
-              <span class="feeling-copy">
-                <strong>Other</strong>
-                <small>Something else is going on.</small>
-              </span>
-              <span class="feeling-check">✓</span>
-            </button>
-          </div>
-
-          <hr class="focus-reset-divider" />
-
-          <h3 class="focus-reset-duration-title">
-            How much time can you take?
-          </h3>
-
-          <div
-            class="focus-reset-durations"
-            role="group"
-            aria-label="Break duration"
-          >
-            <button type="button" data-reset-duration="1" aria-pressed="false">
-              1 min
-            </button>
-
-            <button
-              class="is-selected"
-              type="button"
-              data-reset-duration="3"
-              aria-pressed="true"
-            >
-              3 min
-            </button>
-
-            <button type="button" data-reset-duration="5" aria-pressed="false">
-              5 min
-            </button>
-          </div>
-
-          <p class="task-flow-error" id="taskFlowError" role="alert" hidden></p>
-
-          <button class="focus-reset-return" id="getTaskBtn" type="button">
-            Find my reset <span aria-hidden="true">→</span>
-          </button>
+          <section id="portalSuggestionsStep" class="emergency-suggestions-step" hidden>
+            <button class="emergency-back-button" id="changeFeelingButton" type="button">← Change how I feel</button>
+            <h2 class="focus-reset-title" id="suggestionsTitle">A little reset, picked for you.</h2>
+            <p class="focus-reset-subtitle" id="suggestionsSubtitle">Here are three activities that may help.</p>
+            <div class="emergency-activity-grid" id="emergencyActivityGrid"></div>
+            <div class="emergency-coming-card">
+              <span class="emergency-activity-icon">💃</span>
+              <span><strong>Just Dance</strong><small>Coming soon</small></span>
+            </div>
+            <p class="emergency-portal-note">Your focus timer is paused. Resume it whenever you're ready.</p>
+          </section>
         </section>
 
-        <section
-          id="taskSuggestionsStep"
-          class="recommended-task"
-          hidden
-          aria-live="polite"
-        >
-          <p class="task-category-label" id="suggestionsReasonLabel"></p>
-
-          <h2 class="focus-reset-title">Let's find a reset for you! ✨</h2>
-
-          <p class="recommended-description" id="suggestionsIntro">
-            Here are some activities picked for you.
-          </p>
-
-          <div id="taskSuggestionsGrid" class="task-suggestions-grid"></div>
-
-          <p
-            id="taskSuggestionsError"
-            class="task-flow-error"
-            role="alert"
-            hidden
-          ></p>
-
-          <button type="button" class="task-choose-again" id="changeReasonBtn">
-            ← Change my reason
-          </button>
+        <section id="portalActivity" class="emergency-activity-view" hidden aria-live="polite">
+          <button class="emergency-back-button" id="backToActivities" type="button">← All activities</button>
+          <p class="task-category-label" id="activityEyebrow">QUICK RESET</p>
+          <h2 class="focus-reset-title" id="activityTitle"></h2>
+          <p class="recommended-description" id="activityDescription"></p>
+          <div class="emergency-activity-stage" id="activityStage"></div>
+          <p class="emergency-activity-status" id="activityStatus" role="status" aria-live="polite"></p>
         </section>
 
-        <section
-          class="recommended-task"
-          id="taskResultStep"
-          hidden
-          aria-live="polite"
-        >
-          <p class="task-category-label" id="recommendedCategory"></p>
-          <h2 class="focus-reset-title" id="recommendedTitle"></h2>
-          <p class="recommended-description" id="recommendedDescription"></p>
-          <div
-            id="taskGameArea"
-            class="task-game-area"
-            aria-live="polite"
-            hidden
-          ></div>
-          <div class="task-reward-row">
-            <span id="recommendedDuration"></span
-            ><strong id="recommendedXp"></strong>
-          </div>
-          <p
-            class="task-flow-error"
-            id="taskCompleteMessage"
-            role="status"
-            hidden
-          ></p>
-          <div class="task-result-actions">
-            <button
-              class="task-complete-button"
-              id="completeTaskBtn"
-              type="button"
-            >
-              Complete task
-            </button>
-            <button class="task-try-again" id="tryAnotherTaskBtn" type="button">
-              Try another task
-            </button>
-            <button
-              class="task-choose-again"
-              id="chooseTaskAgainBtn"
-              type="button"
-            >
-              Choose another reason
-            </button>
-          </div>
-        </section>
         <button
-          class="focus-reset-return focus-reset-return-secondary"
+          class="focus-reset-return focus-reset-return-secondary emergency-close-footer"
           id="returnToTimer"
           type="button"
         >
-          Back to timer <span aria-hidden="true">→</span>
+          Return to timer <span aria-hidden="true">→</span>
         </button>
       </div>
     </dialog>

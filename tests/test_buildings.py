@@ -40,10 +40,10 @@ def test_buy_building_already_owned(client):
     conn.execute("UPDATE user_data SET points = 50 WHERE id = 1")
     conn.execute(
         """
-        INSERT INTO buildings (name, building_type, cost)
-        VALUES (?, ?, ?)
+        INSERT INTO buildings (user_data_id, name, building_type, cost)
+        VALUES (?, ?, ?, ?)
         """,
-        ("Cabin", "cabin", 50),
+        (1, "Cabin", "cabin", 50),
     )
     conn.commit()
     conn.close()

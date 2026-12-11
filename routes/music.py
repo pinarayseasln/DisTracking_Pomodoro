@@ -3,8 +3,11 @@ from database.supabase_client import supabase
 from database.db import get_db
 from models.auth_helpers import get_current_user_data_id
 from models.dev_mode import DEV_MODE
+from database.retry_handler import retry_supabase_read
+from logging_config import get_logger
 
 music_bp = Blueprint("music", __name__)
+logger = get_logger(__name__)
 
 
 PREVIEW_BUCKET = "music-preview"
@@ -36,9 +39,11 @@ def get_ambient_sound_url():
         }), 404
 
     try:
-        signed = supabase.storage.from_(
-            FULL_BUCKET
-        ).create_signed_url(file_name, 3600)
+        signed = retry_supabase_read(
+            lambda: supabase.storage.from_(
+                FULL_BUCKET
+            ).create_signed_url(file_name, 3600)
+        )
 
         audio_url = (
             signed.get("signedURL")
@@ -54,7 +59,7 @@ def get_ambient_sound_url():
         }), 200
 
     except Exception as e:
-        print(f"Ambient audio error: {e}")
+        logger.exception("Ambient audio request failed.")
 
         return jsonify({
             "success": False,
@@ -70,12 +75,14 @@ def get_ambient_sound_url():
 @music_bp.route("/api/music", methods=["GET"])
 def get_music():
     try:
-        response = (
-            supabase.table("tracks")
-            .select("id, title, artist, price, preview_path")
-            .eq("is_active", True)
-            .order("title")
-            .execute()
+        response = retry_supabase_read(
+            lambda: (
+                supabase.table("tracks")
+                .select("id, title, artist, price, preview_path")
+                .eq("is_active", True)
+                .order("title")
+                .execute()
+            )
         )
 
         tracks = []
@@ -108,7 +115,7 @@ def get_music():
         return jsonify(tracks), 200
 
     except Exception as e:
-        print(f"Music API error: {e}")
+        logger.exception("Music API request failed.")
         return jsonify({"error": "Could not load music"}), 500
 
 
@@ -192,6 +199,7 @@ def buy_music():
                 "price_paid": 0 if DEV_MODE else price
             }).execute()
         except Exception:
+            logger.exception("Could not register purchased track; attempting point refund.")
             if not DEV_MODE:
                 conn.execute(
                     "UPDATE user_data SET points = points + ? WHERE id = ?",
@@ -215,7 +223,7 @@ def buy_music():
 
     except Exception as e:
         conn.rollback()
-        print(f"Music purchase error: {e}")
+        logger.exception("Music purchase failed.")
 
         return jsonify({
             "success": False,
@@ -236,11 +244,13 @@ def get_music_library():
     if user_data_id is None:
         return jsonify({"tracks": []}), 200
     try:
-        purchases = (
-            supabase.table("purchased_tracks")
-            .select("track_id")
-            .eq("user_id", user_data_id)
-            .execute()
+        purchases = retry_supabase_read(
+            lambda: (
+                supabase.table("purchased_tracks")
+                .select("track_id")
+                .eq("user_id", user_data_id)
+                .execute()
+            )
         )
 
         track_ids = [item["track_id"] for item in purchases.data]
@@ -248,19 +258,23 @@ def get_music_library():
         if not track_ids:
             return jsonify({"tracks": []}), 200
 
-        response = (
-            supabase.table("tracks")
-            .select("id, title, artist, audio_path")
-            .in_("id", track_ids)
-            .execute()
+        response = retry_supabase_read(
+            lambda: (
+                supabase.table("tracks")
+                .select("id, title, artist, audio_path")
+                .in_("id", track_ids)
+                .execute()
+            )
         )
 
         tracks = []
 
         for track in response.data:
-            signed = supabase.storage.from_(
-                FULL_BUCKET
-            ).create_signed_url(track["audio_path"], 3600)
+            signed = retry_supabase_read(
+                lambda: supabase.storage.from_(
+                    FULL_BUCKET
+                ).create_signed_url(track["audio_path"], 3600)
+            )
 
             audio_url = (
                 signed.get("signedURL")
@@ -277,7 +291,7 @@ def get_music_library():
         return jsonify({"tracks": tracks}), 200
 
     except Exception as e:
-        print(f"Music library error: {e}")
+        logger.exception("Music library request failed.")
         return jsonify({"error": "Could not load music library"}), 500
 
 
@@ -291,11 +305,13 @@ def get_favorites():
     if user_data_id is None:
         return jsonify({"favorites": []}), 200
     try:
-        response = (
-            supabase.table("favorites")
-            .select("track_id")
-            .eq("user_id", user_data_id)
-            .execute()
+        response = retry_supabase_read(
+            lambda: (
+                supabase.table("favorites")
+                .select("track_id")
+                .eq("user_id", user_data_id)
+                .execute()
+            )
         )
 
         return jsonify({
@@ -303,7 +319,7 @@ def get_favorites():
         }), 200
 
     except Exception as e:
-        print(f"Favorites error: {e}")
+        logger.exception("Favorites request failed.")
         return jsonify({"error": "Could not load favorites"}), 500
 
 
@@ -365,7 +381,7 @@ def toggle_favorite():
         }), 200
 
     except Exception as e:
-        print(f"Favorite toggle error: {e}")
+        logger.exception("Favorite toggle failed.")
         return jsonify({
             "success": False,
             "message": "Could not update favorite."
@@ -382,11 +398,13 @@ def get_wishlist():
     if user_data_id is None:
         return jsonify({"wishlist": []}), 200
     try:
-        response = (
-            supabase.table("wishlist")
-            .select("track_id")
-            .eq("user_id", user_data_id)
-            .execute()
+        response = retry_supabase_read(
+            lambda: (
+                supabase.table("wishlist")
+                .select("track_id")
+                .eq("user_id", user_data_id)
+                .execute()
+            )
         )
 
         return jsonify({
@@ -394,7 +412,7 @@ def get_wishlist():
         }), 200
 
     except Exception as e:
-        print(f"Wishlist error: {e}")
+        logger.exception("Wishlist request failed.")
         return jsonify({"error": "Could not load wishlist"}), 500
 
 
@@ -442,7 +460,7 @@ def toggle_wishlist():
         }), 200
 
     except Exception as e:
-        print(f"Wishlist toggle error: {e}")
+        logger.exception("Wishlist toggle failed.")
         return jsonify({
             "success": False,
             "message": "Could not update wishlist."

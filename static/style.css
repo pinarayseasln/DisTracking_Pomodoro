@@ -3508,11 +3508,25 @@ body:has(#topPanel[data-panel="market"]:not([hidden])) {
 }
 
 .city-preview-art {
-  height: 140px;
   position: relative;
+  width: 100%;
+  height: auto;
   overflow: hidden;
   border-radius: 15px;
-  background: linear-gradient(#a9d9d4 0%, #e5e9c8 75%);
+  background: transparent;
+}
+
+.city-preview-art > .city-preview-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 15px;
+  object-fit: contain;
+  object-position: center;
+  -webkit-user-drag: none;
 }
 
 .city-sun {
@@ -4972,12 +4986,45 @@ body[data-theme="burgundy"] .city-close-btn {
   border-color: #9dd58b;
   background: rgba(255, 255, 255, 0.1);
 }
-.island-preview-card img {
+.island-preview-card .island-preview-art {
+  position: relative;
   display: block;
   width: 100%;
   height: 64px;
-  object-fit: cover;
+  overflow: hidden;
   border-radius: 8px;
+  isolation: isolate;
+}
+
+.island-preview-card .island-preview-art > img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  border-radius: 0;
+}
+
+.island-preview-card .island-preview-city {
+  z-index: 0;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Green Valley uses a full gameplay-stage image, so show the entire scene
+   instead of cropping its lower edge to match the ready-made island previews. */
+.island-preview-card[data-island-name="Green Valley"] .island-preview-city {
+  object-fit: contain;
+  object-position: center;
+  background: transparent;
+}
+
+.island-preview-card .island-preview-frame {
+  z-index: 1;
+  object-fit: fill;
+  pointer-events: none;
 }
 .island-preview-card span,
 .island-preview-card small {
@@ -5076,49 +5123,6 @@ body[data-theme="burgundy"] .city-close-btn {
   line-height: 1.1 !important;
   white-space: nowrap !important;
   pointer-events: none !important;
-}
-
-/* Show each island city inside its matching transparent frame in the preview cards. */
-.island-preview-card .island-preview-art {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 64px;
-  overflow: hidden;
-  border-radius: 8px;
-  isolation: isolate;
-}
-.island-preview-card .island-preview-art img {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  margin: 0;
-  border-radius: 0;
-}
-.island-preview-card .island-preview-city {
-  z-index: 0;
-  object-fit: cover;
-}
-.island-preview-card .island-preview-frame {
-  z-index: 1;
-  object-fit: fill;
-  pointer-events: none;
-}
-
-/* Use the Green Valley city image as the My City cover. */
-.city-preview-art {
-  background: #263d30;
-}
-.city-preview-art .city-preview-cover {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  -webkit-user-drag: none;
 }
 
 /* ===== MUSIC MARKET - SINGLE ROW DESIGN ===== */
@@ -9038,7 +9042,9 @@ body[data-theme]:not([data-theme="optimus"]) #topPanel:not([hidden]) {
 }
 
 .left-panel .city-preview-label {
-  font-size: 18px !important;
+  font-size: 12px !important;
+  line-height: 1.2;
+  padding: 7px 3px 9px;
 }
 
 .left-panel .card:has(.city-preview-button) > p {
@@ -13351,4 +13357,2396 @@ body:has(#focusResetScreen[open]) {
     margin-top: 8px;
     color: var(--text-muted, var(--text-color, #c8bdcf));
     font-size: 11px;
+}
+
+
+
+/* =========================================================
+   FOCUS CHAIN — NEON GLASS INTERFACE
+   ========================================================= */
+
+.timer-panel {
+  width: min(100%, 1080px) !important;
+  max-width: 1080px;
+  left: 0 !important;
+  justify-self: center;
+  min-width: 0;
+}
+
+.timer-legacy-controls {
+  display: none !important;
+}
+
+.focus-chain-root {
+  width: 100%;
+  margin: 0 auto 28px;
+  color: #f4f8fa;
+}
+
+.focus-chain-root[hidden],
+.focus-chain-create[hidden] {
+  display: none !important;
+}
+
+.focus-chain-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  margin: 0 0 16px;
+  padding: 0 4px;
+}
+
+.focus-chain-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  min-width: 0;
+}
+
+.focus-chain-heading h2 {
+  margin: 0;
+  color: #f4f8fa;
+  font-size: clamp(23px, 2.2vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.focus-chain-link {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  color: #e5faff;
+}
+
+.focus-chain-link svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 7px rgba(124, 229, 255, 0.55));
+}
+
+.focus-chain-title-divider {
+  width: 1px;
+  height: 36px;
+  background: rgba(216, 240, 248, 0.55);
+}
+
+.focus-chain-current {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 7px 19px;
+  border: 1px solid rgba(255, 208, 56, 0.92);
+  border-radius: 999px;
+  background: rgba(255, 205, 37, 0.08);
+  color: #ffdc42;
+  font-size: clamp(15px, 1.45vw, 21px);
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow:
+    0 0 10px rgba(255, 205, 37, 0.15),
+    inset 0 0 12px rgba(255, 205, 37, 0.04);
+}
+
+.focus-chain-current.is-completed {
+  border-color: rgba(51, 235, 145, 0.8);
+  background: rgba(51, 235, 145, 0.08);
+  color: #48ef9b;
+  box-shadow: 0 0 12px rgba(51, 235, 145, 0.16);
+}
+
+.focus-chain-menu-wrap {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.focus-chain-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 42px;
+  padding: 0 0 7px;
+  border: 1px solid rgba(196, 224, 235, 0.72);
+  border-radius: 999px;
+  background: rgba(10, 22, 29, 0.55);
+  color: #e9f7fb;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  box-shadow: 0 0 12px rgba(139, 224, 245, 0.08);
+}
+
+.focus-chain-menu-trigger:hover {
+  border-color: #8feaff;
+  background: rgba(32, 67, 80, 0.6);
+}
+
+.focus-chain-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 9px);
+  right: 0;
+  display: grid;
+  min-width: 160px;
+  padding: 6px;
+  border: 1px solid rgba(133, 211, 232, 0.55);
+  border-radius: 13px;
+  background: rgba(8, 18, 25, 0.97);
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.42), 0 0 15px rgba(103, 213, 241, 0.12);
+}
+
+.focus-chain-menu[hidden] {
+  display: none !important;
+}
+
+.focus-chain-menu button {
+  width: 100%;
+  padding: 11px 13px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #eaf6fa;
+  text-align: left;
+  font-size: 13px;
+}
+
+.focus-chain-menu button:hover {
+  background: rgba(120, 208, 230, 0.13);
+}
+
+.focus-chain-menu button[data-chain-action="delete"] {
+  color: #ff8585;
+}
+
+.focus-chain-glass {
+  width: 100%;
+  padding: 28px 30px 22px;
+  overflow: hidden;
+  border: 2px solid rgba(147, 229, 246, 0.88);
+  border-radius: 48px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(46, 118, 139, 0.13), transparent 62%),
+    linear-gradient(145deg, rgba(10, 24, 31, 0.88), rgba(3, 11, 16, 0.94));
+  box-shadow:
+    0 0 8px rgba(133, 229, 252, 0.65),
+    0 0 24px rgba(75, 199, 231, 0.2),
+    inset 0 0 25px rgba(104, 206, 231, 0.055);
+}
+
+.focus-chain-progress {
+  display: grid;
+  grid-template-columns: repeat(var(--stage-count), minmax(0, 1fr));
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  overflow: hidden;
+  border: 1px solid rgba(220, 234, 239, 0.65);
+  border-radius: 999px;
+  background: rgba(46, 54, 59, 0.52);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.65);
+}
+
+.focus-chain-segment {
+  display: block;
+  min-width: 0;
+  border-right: 1px solid rgba(5, 13, 17, 0.85);
+  background: linear-gradient(180deg, rgba(76, 88, 95, 0.28), rgba(32, 41, 47, 0.58));
+  transition: background 240ms ease, box-shadow 240ms ease;
+}
+
+.focus-chain-segment:last-child {
+  border-right: 0;
+}
+
+.focus-chain-segment.completed {
+  background: linear-gradient(180deg, #52f6a0, #13b95e);
+  box-shadow: inset 0 0 8px rgba(211, 255, 231, 0.6), 0 0 12px rgba(35, 230, 125, 0.38);
+}
+
+.focus-chain-segment.current {
+  background: linear-gradient(180deg, #ffe66b, #f5bd16);
+  box-shadow: inset 0 0 8px rgba(255, 251, 194, 0.65), 0 0 13px rgba(255, 202, 37, 0.48);
+}
+
+.focus-chain-stages {
+  display: grid;
+  grid-template-columns: repeat(var(--stage-count), minmax(0, 1fr));
+  width: 100%;
+  margin-top: 18px;
+}
+
+.focus-chain-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 58px;
+  color: #eaf1f4;
+  border-right: 1px solid rgba(179, 207, 216, 0.22);
+  transition: color 220ms ease, filter 220ms ease;
+}
+
+.focus-chain-stage:last-child {
+  border-right: 0;
+}
+
+.focus-chain-stage svg {
+  display: block;
+  width: clamp(28px, 3.3vw, 48px);
+  height: clamp(28px, 3.3vw, 48px);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.focus-chain-stage.completed {
+  color: #4af09a;
+  filter: drop-shadow(0 0 7px rgba(53, 240, 143, 0.72));
+}
+
+.focus-chain-stage.current {
+  color: #ffda38;
+  filter: drop-shadow(0 0 8px rgba(255, 211, 49, 0.8));
+}
+
+.focus-chain-stage.upcoming {
+  color: #e8eff2;
+  filter: drop-shadow(0 0 3px rgba(232, 245, 250, 0.17));
+}
+
+.focus-chain-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(12px, 3vw, 46px);
+  width: 100%;
+  margin: 26px 0 0;
+  color: #f0f6f8;
+}
+
+.focus-chain-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(13px, 1.2vw, 17px);
+  white-space: nowrap;
+}
+
+.focus-chain-legend > b {
+  width: 1px;
+  height: 26px;
+  background: rgba(220, 238, 243, 0.72);
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 3px solid currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 9px currentColor;
+}
+
+.legend-dot.completed {
+  color: #35e98c;
+}
+
+.legend-dot.current {
+  color: #ffda36;
+}
+
+.legend-dot.upcoming {
+  color: #e5edf1;
+}
+
+.focus-chain-create {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 18px 0 0;
+  padding: 13px 24px;
+  border: 1px solid rgba(130, 223, 245, 0.82);
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(21, 71, 86, 0.94), rgba(7, 31, 42, 0.96));
+  color: #eafaff;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 0 13px rgba(82, 213, 245, 0.19), inset 0 0 12px rgba(98, 218, 244, 0.08);
+}
+
+.focus-chain-create span {
+  font-size: 19px;
+  line-height: 1;
+}
+
+.focus-chain-create:hover {
+  border-color: #a3efff;
+  box-shadow: 0 0 19px rgba(82, 213, 245, 0.32), inset 0 0 15px rgba(98, 218, 244, 0.13);
+}
+
+/* Focus Chain setup dialog */
+.focus-chain-dialog {
+  width: min(540px, calc(100vw - 28px));
+  max-width: 540px;
+  max-height: min(90vh, 720px);
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid rgba(139, 224, 245, 0.65);
+  border-radius: 23px;
+  background: #08151d;
+  color: #ecf7fa;
+  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.6), 0 0 24px rgba(86, 212, 243, 0.16);
+}
+
+.focus-chain-dialog::backdrop {
+  background: rgba(1, 7, 11, 0.76);
+  backdrop-filter: blur(6px);
+}
+
+.focus-chain-form {
+  display: grid;
+  gap: 20px;
+  padding: 26px;
+}
+
+.focus-chain-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.focus-chain-dialog-eyebrow {
+  margin: 0 0 7px;
+  color: #82dff4;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.focus-chain-dialog-header h2 {
+  margin: 0;
+  color: #f2fbfd;
+  font-size: 25px;
+}
+
+.focus-chain-dialog-close {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgba(174, 214, 224, 0.28);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+  color: #eef8fa;
+  font-size: 23px;
+  line-height: 1;
+}
+
+.focus-chain-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.focus-chain-field {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid rgba(162, 205, 217, 0.22);
+  border-radius: 14px;
+  background: rgba(24, 45, 55, 0.58);
+  color: #dcecf1;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.focus-chain-number {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.focus-chain-number input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 9px;
+  border: 1px solid rgba(128, 204, 222, 0.42);
+  border-radius: 9px;
+  outline: 0;
+  background: rgba(2, 12, 18, 0.88);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.focus-chain-number input:focus {
+  border-color: #8de9ff;
+  box-shadow: 0 0 0 3px rgba(85, 205, 234, 0.14);
+}
+
+.focus-chain-number > span {
+  flex: 0 0 auto;
+  color: #9eb4bd;
+  font-size: 12px;
+}
+
+.focus-chain-long-break-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  grid-column: 1 / -1;
+}
+
+.focus-chain-long-break-field {
+  grid-column: 1 / -1;
+}
+
+.focus-chain-switch {
+  position: relative;
+  display: inline-flex;
+  width: 46px;
+  height: 25px;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+
+.focus-chain-switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.focus-chain-switch-track {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(178, 210, 220, 0.5);
+  border-radius: 999px;
+  background: #273840;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+.focus-chain-switch-track::before {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #e7f1f4;
+  content: "";
+  transition: transform 180ms ease;
+}
+
+.focus-chain-switch input:checked + .focus-chain-switch-track {
+  border-color: #37df91;
+  background: #126b4c;
+}
+
+.focus-chain-switch input:checked + .focus-chain-switch-track::before {
+  transform: translateX(21px);
+  background: #6bffb2;
+}
+
+.focus-chain-switch input:focus-visible + .focus-chain-switch-track {
+  outline: 2px solid #8de9ff;
+  outline-offset: 3px;
+}
+
+.focus-chain-form-error {
+  margin: 0;
+  color: #ff9999;
+  font-size: 13px;
+}
+
+.focus-chain-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.focus-chain-form-actions button {
+  min-height: 42px;
+  padding: 10px 17px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.focus-chain-cancel {
+  border: 1px solid rgba(172, 208, 218, 0.35);
+  background: transparent;
+  color: #d9e8ed;
+}
+
+.focus-chain-save {
+  border: 1px solid #62dcf4;
+  background: linear-gradient(135deg, #227b91, #12546c);
+  color: #fff;
+  box-shadow: 0 0 12px rgba(66, 202, 235, 0.15);
+}
+
+.focus-chain-save:hover {
+  box-shadow: 0 0 18px rgba(66, 202, 235, 0.28);
+}
+
+@media (max-width: 950px) {
+  .timer-panel {
+    width: min(100%, 900px) !important;
+    max-width: 900px;
+    left: 0 !important;
+  }
+}
+
+@media (max-width: 650px) {
+  .focus-chain-header {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .focus-chain-heading {
+    gap: 8px;
+  }
+
+  .focus-chain-heading h2 {
+    font-size: 22px;
+  }
+
+  .focus-chain-link {
+    width: 28px;
+    height: 28px;
+  }
+
+  .focus-chain-title-divider {
+    height: 27px;
+  }
+
+  .focus-chain-current {
+    min-height: 32px;
+    padding: 5px 11px;
+    font-size: 13px;
+  }
+
+  .focus-chain-menu-trigger {
+    width: 44px;
+    height: 34px;
+    font-size: 17px;
+  }
+
+  .focus-chain-glass {
+    padding: 20px 14px 14px;
+    border-radius: 27px;
+    overflow-x: auto;
+  }
+
+  .focus-chain-progress,
+  .focus-chain-stages {
+    min-width: max(100%, calc(var(--stage-count) * 43px));
+  }
+
+  .focus-chain-progress {
+    height: 27px;
+  }
+
+  .focus-chain-stages {
+    margin-top: 12px;
+  }
+
+  .focus-chain-stage {
+    min-height: 42px;
+  }
+
+  .focus-chain-legend {
+    gap: 10px 16px;
+    margin-top: 18px;
+  }
+
+  .focus-chain-legend span {
+    gap: 7px;
+    font-size: 12px;
+  }
+
+  .focus-chain-legend > b {
+    height: 18px;
+  }
+
+  .legend-dot {
+    width: 13px;
+    height: 13px;
+    border-width: 2px;
+  }
+}
+
+@media (max-width: 430px) {
+  .focus-chain-heading {
+    gap: 6px;
+  }
+
+  .focus-chain-heading h2 {
+    font-size: 18px;
+  }
+
+  .focus-chain-title-divider {
+    display: none;
+  }
+
+  .focus-chain-current {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  .focus-chain-menu-trigger {
+    width: 38px;
+  }
+
+  .focus-chain-form {
+    padding: 20px 16px;
+  }
+
+  .focus-chain-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .focus-chain-long-break-toggle,
+  .focus-chain-long-break-field {
+    grid-column: auto;
+  }
+}
+
+
+
+/* =========================================================
+   FOCUS CHAIN + TIMER ALIGNMENT OVERRIDES
+   Keep the chain at no more than 2x the timer diameter.
+   The timer/chain group is optically centered on desktop.
+   ========================================================= */
+.timer-panel {
+  width: min(100%, 636px) !important;
+  max-width: 636px !important;
+  min-width: 0;
+  left: clamp(-110px, -5vw, -56px) !important;
+  justify-self: center;
+  align-items: center;
+}
+
+.focus-chain-root {
+  width: 100%;
+  max-width: 636px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.focus-chain-glass,
+.focus-chain-header,
+.focus-chain-legend {
+  width: 100%;
+  max-width: 636px;
+}
+
+@media (max-width: 950px) {
+  .timer-panel {
+    width: min(100%, 636px) !important;
+    max-width: 636px !important;
+    left: 0 !important;
+  }
+}
+
+
+/* =========================================================
+   FOCUS CHAIN — COMPACT SIZE PASS
+   Keep the timer layout untouched; cap the chain at 1.5x
+   the 318px timer diameter (477px).
+   ========================================================= */
+.focus-chain-root {
+  width: min(100%, 477px) !important;
+  max-width: 477px !important;
+  margin: 0 auto 22px !important;
+}
+
+.focus-chain-header,
+.focus-chain-glass,
+.focus-chain-legend {
+  width: 100% !important;
+  max-width: 477px !important;
+}
+
+.focus-chain-header {
+  gap: 10px;
+  margin-bottom: 11px;
+  padding: 0 3px;
+}
+
+.focus-chain-heading {
+  gap: 9px;
+}
+
+.focus-chain-heading h2 {
+  font-size: clamp(19px, 1.8vw, 25px);
+}
+
+.focus-chain-link {
+  width: 29px;
+  height: 29px;
+}
+
+.focus-chain-title-divider {
+  height: 27px;
+}
+
+.focus-chain-current {
+  min-height: 32px;
+  padding: 5px 12px;
+  font-size: 14px;
+}
+
+.focus-chain-menu-trigger {
+  width: 43px;
+  height: 33px;
+  padding: 0 0 5px;
+  font-size: 17px;
+}
+
+.focus-chain-glass {
+  padding: 18px 19px 14px;
+  border-width: 1.5px;
+  border-radius: 31px;
+}
+
+.focus-chain-progress {
+  height: 25px;
+}
+
+.focus-chain-stages {
+  margin-top: 12px;
+}
+
+.focus-chain-stage {
+  min-height: 43px;
+}
+
+.focus-chain-stage svg {
+  width: clamp(23px, 2.4vw, 34px);
+  height: clamp(23px, 2.4vw, 34px);
+}
+
+.focus-chain-legend {
+  gap: clamp(9px, 1.7vw, 22px);
+  margin-top: 16px;
+}
+
+.focus-chain-legend span {
+  gap: 7px;
+  font-size: 12px;
+}
+
+.focus-chain-legend > b {
+  height: 18px;
+}
+
+.legend-dot {
+  width: 13px;
+  height: 13px;
+  border-width: 2px;
+}
+
+@media (max-width: 650px) {
+  .focus-chain-root {
+    width: min(100%, 477px) !important;
+  }
+
+  .focus-chain-glass {
+    padding: 15px 12px 12px;
+    border-radius: 24px;
+  }
+
+  .focus-chain-progress,
+  .focus-chain-stages {
+    min-width: 0;
+  }
+
+  .focus-chain-stage {
+    min-height: 36px;
+  }
+
+  .focus-chain-stage svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+
+/* Hide the completion-sound option from the timer UI.
+   The checkbox remains in the DOM so existing JS behavior is preserved. */
+.timer-panel > .sound-setting {
+  display: none !important;
+}
+
+
+
+/* Focus Chain: theme-aware frame glow + slightly lower placement */
+.focus-chain-root {
+  margin-top: 14px !important;
+}
+
+.focus-chain-glass {
+  border-color: color-mix(in srgb, var(--theme-accent, #d58aff) 88%, white 12%) !important;
+  box-shadow:
+    0 0 7px color-mix(in srgb, var(--theme-accent, #d58aff) 72%, transparent),
+    0 0 20px color-mix(in srgb, var(--theme-accent, #d58aff) 38%, transparent),
+    inset 0 0 22px color-mix(in srgb, var(--theme-accent, #d58aff) 10%, transparent) !important;
+}
+
+
+
+/* Center the complete timer stack against the viewport, not the
+   remaining grid column beside the left sidebar. */
+@media (min-width: 951px) {
+  .timer-panel {
+    left: -175px !important; /* half of 320px sidebar + 30px grid gap */
+  }
+}
+
+@media (max-width: 950px) {
+  .timer-panel {
+    left: 0 !important;
+  }
+}
+
+
+
+/* =========================================================
+   FOCUS CHAIN DIALOG — ACTIVE THEME COLORS
+   Keeps the existing dialog layout and dimensions unchanged.
+   ========================================================= */
+.focus-chain-dialog {
+  border-color: var(--panel-border, rgba(139, 224, 245, 0.65)) !important;
+  background: var(--panel-bg, #08151d) !important;
+  color: var(--text-color, var(--theme-card-text, #ecf7fa)) !important;
+  box-shadow:
+    0 22px 70px rgba(0, 0, 0, 0.6),
+    0 0 24px color-mix(in srgb, var(--theme-accent, #82dff4) 20%, transparent) !important;
+}
+
+.focus-chain-dialog::backdrop {
+  background: rgba(1, 7, 11, 0.76);
+  backdrop-filter: blur(6px);
+}
+
+.focus-chain-dialog-eyebrow {
+  color: var(--theme-accent, #82dff4) !important;
+}
+
+.focus-chain-dialog-header h2 {
+  color: var(--text-color, var(--theme-card-text, #f2fbfd)) !important;
+}
+
+.focus-chain-dialog-close {
+  border-color: var(--panel-border, rgba(174, 214, 224, 0.35)) !important;
+  background: var(--card-bg, rgba(255, 255, 255, 0.05)) !important;
+  color: var(--text-color, var(--theme-card-text, #eef8fa)) !important;
+}
+
+.focus-chain-dialog-close:hover {
+  border-color: var(--theme-accent, #82dff4) !important;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--theme-accent, #82dff4) 24%, transparent);
+}
+
+.focus-chain-field {
+  border-color: var(--panel-border, rgba(162, 205, 217, 0.3)) !important;
+  background: var(--card-bg, color-mix(in srgb, var(--theme-accent, #82dff4) 8%, var(--panel-bg, #08151d))) !important;
+  color: var(--text-color, var(--theme-card-text, #dcecf1)) !important;
+}
+
+.focus-chain-number input {
+  border-color: color-mix(in srgb, var(--panel-border, #66818b) 72%, var(--theme-accent, #82dff4)) !important;
+  background: color-mix(in srgb, var(--panel-bg, #08151d) 82%, #000 18%) !important;
+  color: var(--text-color, var(--theme-card-text, #fff)) !important;
+}
+
+.focus-chain-number input:focus {
+  border-color: var(--theme-accent, #8de9ff) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-accent, #55cdea) 20%, transparent) !important;
+}
+
+.focus-chain-number > span {
+  color: var(--text-muted, var(--theme-card-muted, #9eb4bd)) !important;
+}
+
+.focus-chain-switch-track {
+  border-color: var(--panel-border, rgba(178, 210, 220, 0.5)) !important;
+  background: var(--card-bg, #273840) !important;
+}
+
+.focus-chain-switch-track::before {
+  background: var(--text-color, var(--theme-card-text, #e7f1f4)) !important;
+}
+
+.focus-chain-switch input:checked + .focus-chain-switch-track {
+  border-color: var(--theme-accent, #37df91) !important;
+  background: color-mix(in srgb, var(--theme-accent, #126b4c) 34%, var(--panel-bg, #08151d)) !important;
+}
+
+.focus-chain-switch input:checked + .focus-chain-switch-track::before {
+  background: var(--theme-accent, #6bffb2) !important;
+}
+
+.focus-chain-switch input:focus-visible + .focus-chain-switch-track {
+  outline-color: var(--theme-accent, #8de9ff) !important;
+}
+
+.focus-chain-cancel {
+  border-color: var(--panel-border, rgba(172, 208, 218, 0.35)) !important;
+  background: transparent !important;
+  color: var(--text-color, var(--theme-card-text, #d9e8ed)) !important;
+}
+
+.focus-chain-cancel:hover {
+  border-color: var(--theme-accent, #82dff4) !important;
+  background: color-mix(in srgb, var(--theme-accent, #82dff4) 10%, transparent) !important;
+}
+
+.focus-chain-save {
+  border-color: var(--theme-accent, #62dcf4) !important;
+  background: var(--theme-accent, #62dcf4) !important;
+  color: var(--panel-bg, #08151d) !important;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--theme-accent, #42caeb) 22%, transparent) !important;
+}
+
+.focus-chain-save:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--theme-accent, #42caeb) 36%, transparent) !important;
+}
+
+
+
+/* Focus Chain setup dialog — approximately 10% larger */
+.focus-chain-dialog {
+  width: min(594px, calc(100vw - 28px)) !important;
+  max-width: 594px !important;
+}
+
+.focus-chain-form {
+  gap: 22px;
+  padding: 28.5px;
+}
+
+.focus-chain-form-grid {
+  gap: 15.5px;
+}
+
+.focus-chain-field {
+  padding: 15.5px;
+}
+
+
+
+/* Timer session label and controls — follow the active theme */
+.timer-panel #timerSessionLabel {
+  color: var(--theme-accent, #6dd1c4) !important;
+  font-weight: 700;
+  text-shadow: 0 0 10px color-mix(in srgb, var(--theme-accent, #6dd1c4) 24%, transparent);
+}
+
+.timer-panel .timer-actions .start {
+  background: var(--theme-accent, #50b2a8) !important;
+  border: 1px solid var(--theme-accent, #50b2a8) !important;
+  color: var(--button-text, var(--panel-bg, #071522)) !important;
+  box-shadow: 0 0 13px color-mix(in srgb, var(--theme-accent, #50b2a8) 24%, transparent);
+}
+
+.timer-panel .timer-actions .start:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--theme-accent, #50b2a8) 38%, transparent);
+}
+
+.timer-panel .timer-actions .reset {
+  background: color-mix(in srgb, var(--theme-accent, #6dd1c4) 7%, transparent) !important;
+  border: 1px solid var(--theme-accent, #cbb99d) !important;
+  color: var(--theme-accent, #6dd1c4) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--theme-accent, #6dd1c4) 10%, transparent);
+}
+
+.timer-panel .timer-actions .reset:hover {
+  background: color-mix(in srgb, var(--theme-accent, #6dd1c4) 16%, transparent) !important;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--theme-accent, #6dd1c4) 25%, transparent);
+}
+
+
+/* =========================================
+   EMERGENCY PORTAL — activity hub
+   ========================================= */
+#focusResetScreen.emergency-portal[open] {
+  width: min(920px, calc(100vw - 32px)) !important;
+  max-height: calc(100dvh - 32px) !important;
+}
+#focusResetScreen.emergency-portal .emergency-portal-card {
+  padding: clamp(22px, 3.2vw, 38px) !important;
+  overflow-y: auto;
+  max-height: calc(100dvh - 32px);
+  background: var(--panel-bg, #fffaf1);
+  color: var(--text-primary, #49382e);
+}
+.emergency-portal .focus-reset-eyebrow,
+.emergency-portal .task-category-label {
+  color: var(--theme-accent, #4d7055);
+}
+.emergency-portal .focus-reset-badge {
+  background: color-mix(in srgb, var(--theme-accent, #4d7055) 14%, transparent);
+  color: var(--theme-accent, #4d7055);
+}
+.emergency-portal .focus-reset-title {
+  margin: 18px 0 8px !important;
+}
+.emergency-portal .focus-reset-subtitle,
+.emergency-portal .recommended-description {
+  color: var(--text-secondary, #806e5b);
+}
+.emergency-activity-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 24px 0 18px;
+}
+.emergency-activity-card {
+  min-width: 0;
+  min-height: 178px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 20px;
+  border: 1px solid color-mix(in srgb, var(--theme-accent, #4d7055) 22%, transparent);
+  border-radius: 18px;
+  background: var(--card-bg, #f8f1e7);
+  color: var(--text-primary, #49382e);
+  text-align: left;
+  white-space: normal;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.emergency-activity-card:not(:disabled):hover {
+  transform: translateY(-3px);
+  border-color: var(--theme-accent, #4d7055);
+  box-shadow: 0 10px 24px rgba(0,0,0,.10);
+}
+.emergency-activity-icon {
+  font-size: 32px;
+  line-height: 1.2;
+}
+.emergency-activity-name {
+  font-size: 17px;
+  font-weight: 750;
+}
+.emergency-activity-description {
+  color: var(--text-secondary, #806e5b);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.emergency-activity-meta {
+  margin-top: auto;
+  color: var(--theme-accent, #4d7055);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .04em;
+}
+.emergency-activity-coming {
+  justify-content: flex-start;
+  opacity: .55;
+  cursor: not-allowed;
+}
+.emergency-portal-note {
+  margin: 12px 0 0;
+  color: var(--text-secondary, #806e5b);
+  font-size: 12px;
+  text-align: center;
+}
+.emergency-activity-view {
+  min-height: 310px;
+}
+.emergency-back-button {
+  padding: 8px 0;
+  margin-bottom: 18px;
+  background: transparent;
+  color: var(--theme-accent, #4d7055);
+  font-weight: 700;
+}
+.emergency-activity-stage {
+  min-height: 170px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin: 22px 0 12px;
+  padding: 24px;
+  border-radius: 18px;
+  background: var(--card-bg, #f8f1e7);
+  text-align: center;
+}
+.emergency-activity-status,
+.emergency-game-feedback {
+  min-height: 22px;
+  color: var(--theme-accent, #4d7055);
+  font-size: 14px;
+  font-weight: 650;
+  text-align: center;
+}
+.emergency-game-question,
+.refresh-step-instruction {
+  max-width: 560px;
+  font-size: 22px;
+  line-height: 1.35;
+}
+.emergency-answer-input {
+  width: min(360px, 100%);
+  padding: 13px 15px;
+  border: 1px solid color-mix(in srgb, var(--theme-accent, #4d7055) 35%, transparent);
+  border-radius: 12px;
+  background: var(--panel-bg, #fffaf1);
+  color: inherit;
+  font: inherit;
+}
+.emergency-game-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.emergency-action-button {
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: var(--theme-accent, #4d7055);
+  color: #fff;
+  font-weight: 700;
+}
+.emergency-action-button.is-secondary {
+  border: 1px solid color-mix(in srgb, var(--theme-accent, #4d7055) 35%, transparent);
+  background: transparent;
+  color: var(--theme-accent, #4d7055);
+}
+.emergency-game-feedback.is-success {
+  font-weight: 750;
+}
+.breathing-orb {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--theme-accent, #4d7055) 22%, #fff);
+  box-shadow: 0 0 0 12px color-mix(in srgb, var(--theme-accent, #4d7055) 9%, transparent);
+  transition: transform 4s ease-in-out, opacity 4s ease-in-out;
+}
+.breathing-orb.is-inhale { transform: scale(1.28); }
+.breathing-orb.is-hold { transform: scale(1.28); }
+.breathing-orb.is-exhale { transform: scale(.82); opacity: .72; }
+.breathing-instruction {
+  color: var(--theme-accent, #4d7055);
+  font-size: 19px;
+  font-weight: 750;
+}
+.emergency-countdown {
+  color: var(--text-secondary, #806e5b);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.eye-rest-icon { font-size: 48px; }
+.eye-rest-message {
+  max-width: 420px;
+  font-size: 18px;
+  line-height: 1.5;
+}
+.refresh-step-number {
+  color: var(--theme-accent, #4d7055);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+.emergency-close-footer { margin-top: 18px; }
+@media (max-width: 680px) {
+  #focusResetScreen.emergency-portal[open] {
+    width: calc(100vw - 18px) !important;
+    max-height: calc(100dvh - 18px) !important;
+  }
+  #focusResetScreen.emergency-portal .emergency-portal-card {
+    max-height: calc(100dvh - 18px);
+    padding: 20px !important;
+  }
+  .emergency-activity-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .emergency-activity-card {
+    min-height: 158px;
+    padding: 15px;
+  }
+  .emergency-activity-name { font-size: 15px; }
+}
+@media (max-width: 390px) {
+  .emergency-activity-grid { grid-template-columns: 1fr; }
+  .emergency-activity-card { min-height: 125px; }
+}
+
+
+/* Focus Chain edit confirmation */
+.focus-chain-confirm-dialog {
+  width: min(440px, calc(100vw - 32px));
+  max-width: none;
+  padding: 0;
+  border: 1px solid rgba(225, 54, 91, .48);
+  border-radius: 22px;
+  color: var(--text-primary, #f7edf0);
+  background: radial-gradient(circle at top, rgba(93, 20, 43, .28), transparent 55%), #100d12;
+  box-shadow: 0 24px 80px rgba(0,0,0,.55), 0 0 28px rgba(225,54,91,.12);
+}
+.focus-chain-confirm-dialog::backdrop { background: rgba(0,0,0,.68); backdrop-filter: blur(5px); }
+.focus-chain-confirm-content { position: relative; padding: 28px; text-align: center; }
+/* Isolate the close control from global button styles so the X stays centered. */
+.focus-chain-confirm-content .focus-chain-confirm-close {
+  position: absolute !important;
+  top: 14px !important;
+  right: 14px !important;
+  inset: 14px 14px auto auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  width: 32px !important;
+  min-width: 32px !important;
+  max-width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid rgba(225,54,91,.4) !important;
+  border-radius: 50% !important;
+  background: rgba(255,255,255,.04) !important;
+  color: #f7edf0 !important;
+  font-family: Arial, sans-serif !important;
+  font-size: 20px !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+  text-align: center !important;
+  letter-spacing: 0 !important;
+  text-indent: 0 !important;
+  transform: none !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+.focus-chain-content .focus-chain-confirm-close:hover,
+.focus-chain-confirm-content .focus-chain-confirm-close:hover {
+  transform: none !important;
+  background: rgba(225,54,91,.14) !important;
+}
+.focus-chain-confirm-icon { color:#f2c94c; font-size:30px; line-height:1; margin:2px 0 12px; }
+.focus-chain-confirm-eyebrow { margin:0 0 6px; color:#e65b7a; font-size:10px; font-weight:800; letter-spacing:.16em; }
+.focus-chain-confirm-content h2 { margin:0 0 9px; font-size:23px; }
+.focus-chain-confirm-description { margin:0 auto 18px; max-width:330px; color:rgba(255,255,255,.72); font-size:13px; line-height:1.5; }
+.focus-chain-confirm-rules { padding:13px 15px; border:1px solid rgba(225,54,91,.2); border-radius:13px; background:rgba(255,255,255,.035); text-align:left; }
+.focus-chain-confirm-rules p { display:flex; align-items:center; gap:10px; margin:7px 0; font-size:12px; color:rgba(255,255,255,.86); }
+.focus-chain-confirm-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:20px; }
+.focus-chain-confirm-actions button { min-width:100px; padding:10px 16px; border-radius:10px; font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+.focus-chain-confirm-cancel { border:1px solid rgba(225,54,91,.35); color:inherit; background:transparent; }
+.focus-chain-confirm-continue { border:1px solid #d92d55; color:#fff; background:#d92d55; box-shadow:0 5px 16px rgba(217,45,85,.22); }
+.focus-chain-confirm-actions button:hover { filter:brightness(1.1); transform:translateY(-1px); }
+@media (max-width:480px) { .focus-chain-confirm-content { padding:24px 18px 20px; } .focus-chain-confirm-content h2 { font-size:20px; } }
+
+/* Keep the running-Pomodoro confirmation centered in the viewport. */
+dialog.focus-chain-confirm-dialog[open] {
+  position: fixed !important;
+  inset: auto !important;
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+  margin: 0 !important;
+  width: min(440px, calc(100vw - 32px)) !important;
+  max-width: calc(100vw - 32px) !important;
+  max-height: calc(100dvh - 32px) !important;
+  overflow: auto !important;
+}
+
+
+/* =========================================================
+   EMERGENCY PORTAL — unified dark burgundy / rose design
+   Applies to the feeling screen, recommendations and games.
+   Deliberately independent from the currently selected theme.
+   ========================================================= */
+#focusResetScreen.emergency-portal[open] {
+  width: min(1120px, calc(100vw - 40px)) !important;
+  max-height: calc(100dvh - 32px) !important;
+  padding: 0 !important;
+  border: 1px solid rgba(246, 218, 199, .9) !important;
+  border-radius: 22px !important;
+  background: #100d11 !important;
+  color: #f4dfd5 !important;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .58), 0 0 32px rgba(224, 55, 91, .12) !important;
+}
+
+#focusResetScreen.emergency-portal::backdrop {
+  background: rgba(8, 6, 9, .72) !important;
+  backdrop-filter: blur(6px) !important;
+}
+
+#focusResetScreen.emergency-portal .emergency-portal-card {
+  width: 100% !important;
+  max-height: calc(100dvh - 32px) !important;
+  overflow-y: auto !important;
+  padding: clamp(22px, 3vw, 34px) !important;
+  border: 0 !important;
+  border-radius: inherit !important;
+  background: #100d11 !important;
+  color: #f4dfd5 !important;
+  box-shadow: none !important;
+}
+
+#focusResetScreen.emergency-portal .focus-reset-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  margin: 0 0 18px !important;
+}
+
+#focusResetScreen.emergency-portal .focus-reset-eyebrow,
+#focusResetScreen.emergency-portal .task-category-label {
+  color: #e64b70 !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: .08em !important;
+}
+
+#focusResetScreen.emergency-portal .focus-reset-badge {
+  padding: 7px 12px !important;
+  border: 1px solid rgba(230, 75, 112, .16) !important;
+  border-radius: 999px !important;
+  background: rgba(230, 75, 112, .12) !important;
+  color: #ef6685 !important;
+  font-size: 11px !important;
+  white-space: nowrap !important;
+}
+
+#focusResetScreen.emergency-portal .focus-reset-close {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 34px !important;
+  width: 34px !important;
+  min-width: 34px !important;
+  height: 34px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: #fff !important;
+  color: #171116 !important;
+  font-size: 22px !important;
+  line-height: 1 !important;
+}
+
+#focusResetScreen.emergency-portal .focus-reset-title {
+  margin: 16px 0 7px !important;
+  color: #d8b7a7 !important;
+  font-size: clamp(28px, 3.4vw, 38px) !important;
+  font-weight: 750 !important;
+  line-height: 1.12 !important;
+}
+
+#focusResetScreen.emergency-portal .focus-reset-subtitle,
+#focusResetScreen.emergency-portal .recommended-description {
+  margin: 0 0 16px !important;
+  color: rgba(244, 223, 213, .66) !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+}
+
+/* Six feeling choices: compact two-column cards, not white default buttons. */
+#focusResetScreen .emergency-feeling-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 9px !important;
+  margin: 14px 0 18px !important;
+}
+
+#focusResetScreen .emergency-feeling-card {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 54px !important;
+  padding: 10px 13px !important;
+  border: 1px solid rgba(225, 67, 105, .24) !important;
+  border-radius: 14px !important;
+  background: #21131b !important;
+  color: #f2ded5 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.025) !important;
+  text-align: left !important;
+  white-space: normal !important;
+  transition: border-color .18s ease, background .18s ease, transform .18s ease !important;
+}
+
+#focusResetScreen .emergency-feeling-card > span {
+  flex: 0 0 25px !important;
+  font-size: 18px !important;
+  line-height: 1 !important;
+  text-align: center !important;
+}
+
+#focusResetScreen .emergency-feeling-card strong {
+  display: inline !important;
+  color: #f4dfd5 !important;
+  font-size: 12px !important;
+  font-weight: 750 !important;
+  line-height: 1.35 !important;
+}
+
+#focusResetScreen .emergency-feeling-card small {
+  display: inline !important;
+  margin-left: -5px !important;
+  color: rgba(244, 223, 213, .58) !important;
+  font-size: 11px !important;
+  line-height: 1.35 !important;
+}
+
+#focusResetScreen .emergency-feeling-card:hover,
+#focusResetScreen .emergency-feeling-card.is-selected {
+  border-color: rgba(235, 76, 116, .78) !important;
+  background: #2a1721 !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 0 16px rgba(225, 67, 105, .10) !important;
+}
+
+#focusResetScreen .emergency-back-button {
+  margin: 0 0 12px !important;
+  padding: 5px 0 !important;
+  background: transparent !important;
+  color: #ed5a7c !important;
+  font-size: 12px !important;
+}
+
+#focusResetScreen .emergency-activity-card {
+  border-color: rgba(225, 67, 105, .28) !important;
+  background: #21131b !important;
+  color: #f4dfd5 !important;
+}
+
+#focusResetScreen .emergency-activity-name,
+#focusResetScreen .emergency-game-question {
+  color: #f0d7cb !important;
+}
+
+#focusResetScreen .emergency-activity-description,
+#focusResetScreen .emergency-portal-note,
+#focusResetScreen .emergency-countdown {
+  color: rgba(244, 223, 213, .62) !important;
+}
+
+#focusResetScreen .emergency-activity-meta,
+#focusResetScreen .emergency-activity-status,
+#focusResetScreen .emergency-game-feedback,
+#focusResetScreen .breathing-instruction,
+#focusResetScreen .refresh-step-number {
+  color: #ed5a7c !important;
+}
+
+#focusResetScreen .emergency-activity-stage {
+  border: 1px solid rgba(225, 67, 105, .13) !important;
+  background: #1d1119 !important;
+  color: #f4dfd5 !important;
+}
+
+#focusResetScreen .emergency-action-button {
+  border: 1px solid #df3159 !important;
+  background: #df3159 !important;
+  color: #fff !important;
+}
+
+#focusResetScreen .emergency-action-button.is-secondary {
+  border: 1px solid rgba(230, 75, 112, .58) !important;
+  background: transparent !important;
+  color: #ed6684 !important;
+}
+
+#focusResetScreen .emergency-close-footer {
+  width: 100% !important;
+  min-height: 42px !important;
+  margin: 18px 0 0 !important;
+  padding: 10px 16px !important;
+  border: 1px solid rgba(244, 223, 213, .82) !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: #8db9a6 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+
+@media (max-width: 680px) {
+  #focusResetScreen .emergency-feeling-grid {
+    grid-template-columns: 1fr !important;
+  }
+  #focusResetScreen .emergency-feeling-card {
+    min-height: 50px !important;
+  }
+  #focusResetScreen .emergency-feeling-card strong,
+  #focusResetScreen .emergency-feeling-card small {
+    font-size: 11px !important;
+  }
+}
+
+
+/* =========================================================
+   EMERGENCY PORTAL — tall main screen styling
+   Scoped only to the emergency portal; other app screens,
+   themes, layouts and components remain unchanged.
+   ========================================================= */
+
+#focusResetScreen.emergency-portal[open] {
+  width: min(1120px, calc(100vw - 40px)) !important;
+  min-height: min(760px, calc(100dvh - 32px)) !important;
+  max-height: calc(100dvh - 32px) !important;
+  padding: 0 !important;
+  border: 1px solid rgba(246, 218, 199, .9) !important;
+  border-radius: 22px !important;
+  background: #100d11 !important;
+  color: #f4dfd5 !important;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .58), 0 0 32px rgba(224, 55, 91, .12) !important;
+}
+
+#focusResetScreen.emergency-portal .emergency-portal-card {
+  display: flex !important;
+  flex-direction: column !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-height: min(760px, calc(100dvh - 34px)) !important;
+  max-height: calc(100dvh - 34px) !important;
+  overflow-y: auto !important;
+  padding: clamp(30px, 4vw, 48px) !important;
+  border: 0 !important;
+  border-radius: inherit !important;
+  background: #100d11 !important;
+  color: #f4dfd5 !important;
+  box-shadow: none !important;
+}
+
+#focusResetScreen.emergency-portal .focus-reset-header {
+  margin-bottom: 22px !important;
+}
+
+#focusResetScreen.emergency-portal .focus-reset-eyebrow {
+  font-size: 12px !important;
+  letter-spacing: .1em !important;
+}
+
+#focusResetScreen.emergency-portal .focus-reset-title {
+  margin: 20px 0 10px !important;
+  font-size: clamp(34px, 4vw, 48px) !important;
+  line-height: 1.12 !important;
+}
+
+#focusResetScreen.emergency-portal .focus-reset-subtitle {
+  margin-bottom: 26px !important;
+  font-size: 15px !important;
+  line-height: 1.55 !important;
+}
+
+#focusResetScreen .emergency-feeling-grid {
+  flex: 1 0 auto !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  margin: 8px 0 26px !important;
+}
+
+#focusResetScreen .emergency-feeling-card {
+  min-height: 94px !important;
+  gap: 14px !important;
+  padding: 18px 20px !important;
+  border: 1px solid rgba(225, 67, 105, .34) !important;
+  border-radius: 17px !important;
+  background: linear-gradient(110deg, #24141d, #21131b) !important;
+}
+
+#focusResetScreen .emergency-feeling-card > span {
+  flex-basis: 34px !important;
+  font-size: 25px !important;
+}
+
+#focusResetScreen .emergency-feeling-card strong {
+  font-size: 15px !important;
+  line-height: 1.4 !important;
+}
+
+#focusResetScreen .emergency-feeling-card small {
+  margin-left: 0 !important;
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+}
+
+#focusResetScreen .emergency-close-footer {
+  flex: 0 0 auto !important;
+  min-height: 54px !important;
+  margin: auto 0 0 !important;
+  padding: 14px 20px !important;
+  border: 1px solid rgba(244, 223, 213, .9) !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: #d9f3ec !important;
+  font-size: 15px !important;
+  font-weight: 750 !important;
+  letter-spacing: .01em !important;
+}
+
+#focusResetScreen .emergency-close-footer:hover {
+  border-color: #d9f3ec !important;
+  background: rgba(217, 243, 236, .06) !important;
+}
+
+@media (max-width: 680px) {
+  #focusResetScreen.emergency-portal[open] {
+    min-height: 0 !important;
+    max-height: calc(100dvh - 18px) !important;
+  }
+
+  #focusResetScreen.emergency-portal .emergency-portal-card {
+    min-height: 0 !important;
+    max-height: calc(100dvh - 20px) !important;
+    padding: 22px 18px !important;
+  }
+
+  #focusResetScreen .emergency-feeling-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+    margin: 12px 0 20px !important;
+  }
+
+  #focusResetScreen .emergency-feeling-card {
+    min-height: 70px !important;
+    padding: 14px !important;
+  }
+
+  #focusResetScreen .emergency-feeling-card strong {
+    font-size: 13px !important;
+  }
+
+  #focusResetScreen .emergency-feeling-card small {
+    font-size: 12px !important;
+  }
+}
+
+
+/* EMERGENCY PORTAL — typography readability pass
+   Scoped only to the emergency portal. */
+#focusResetScreen.emergency-portal .focus-reset-eyebrow {
+  font-size: 13px !important;
+  letter-spacing: .11em !important;
+}
+
+#focusResetScreen.emergency-portal .focus-reset-badge {
+  font-size: 12px !important;
+  padding: 8px 13px !important;
+}
+
+#focusResetScreen.emergency-portal .focus-reset-title {
+  font-size: clamp(40px, 4.5vw, 54px) !important;
+  line-height: 1.15 !important;
+  margin: 22px 0 12px !important;
+}
+
+#focusResetScreen.emergency-portal .focus-reset-subtitle {
+  font-size: 17px !important;
+  line-height: 1.6 !important;
+  margin-bottom: 30px !important;
+}
+
+#focusResetScreen .emergency-feeling-card {
+  min-height: 104px !important;
+  gap: 16px !important;
+  padding: 20px 22px !important;
+}
+
+#focusResetScreen .emergency-feeling-card > span {
+  flex-basis: 38px !important;
+  font-size: 29px !important;
+}
+
+#focusResetScreen .emergency-feeling-card strong {
+  font-size: 16px !important;
+  line-height: 1.45 !important;
+}
+
+#focusResetScreen .emergency-feeling-card small {
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+}
+
+#focusResetScreen .emergency-close-footer {
+  min-height: 58px !important;
+  font-size: 16px !important;
+}
+
+@media (max-width: 680px) {
+  #focusResetScreen.emergency-portal .focus-reset-title {
+    font-size: clamp(32px, 8vw, 42px) !important;
+  }
+
+  #focusResetScreen.emergency-portal .focus-reset-subtitle {
+    font-size: 15px !important;
+  }
+
+  #focusResetScreen .emergency-feeling-card {
+    min-height: 78px !important;
+    padding: 15px !important;
+  }
+
+  #focusResetScreen .emergency-feeling-card strong {
+    font-size: 14px !important;
+  }
+
+  #focusResetScreen .emergency-feeling-card small {
+    font-size: 13px !important;
+  }
+}
+
+
+/* EMERGENCY PORTAL — high-readability feeling cards */
+#focusResetScreen .emergency-feeling-card {
+  display: grid !important;
+  grid-template-columns: 42px minmax(0, 1fr) !important;
+  grid-template-rows: auto auto !important;
+  align-content: center !important;
+  justify-content: initial !important;
+  align-items: center !important;
+  column-gap: 16px !important;
+  row-gap: 6px !important;
+  min-height: 122px !important;
+  padding: 20px 22px !important;
+}
+
+#focusResetScreen .emergency-feeling-card > span {
+  grid-column: 1 !important;
+  grid-row: 1 / span 2 !important;
+  align-self: center !important;
+  flex: none !important;
+  width: 42px !important;
+  font-size: 32px !important;
+}
+
+#focusResetScreen .emergency-feeling-card strong {
+  display: block !important;
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  margin: 0 !important;
+  color: #fff0e9 !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  line-height: 1.35 !important;
+  white-space: normal !important;
+}
+
+#focusResetScreen .emergency-feeling-card small {
+  display: block !important;
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  margin: 0 !important;
+  color: rgba(255, 235, 226, .82) !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  line-height: 1.45 !important;
+  white-space: normal !important;
+}
+
+#focusResetScreen.emergency-portal .focus-reset-subtitle {
+  color: rgba(255, 235, 226, .84) !important;
+  font-size: 18px !important;
+}
+
+@media (max-width: 680px) {
+  #focusResetScreen .emergency-feeling-card {
+    grid-template-columns: 36px minmax(0, 1fr) !important;
+    min-height: 104px !important;
+    padding: 16px !important;
+    column-gap: 12px !important;
+  }
+
+  #focusResetScreen .emergency-feeling-card > span {
+    width: 36px !important;
+    font-size: 27px !important;
+  }
+
+  #focusResetScreen .emergency-feeling-card strong {
+    font-size: 17px !important;
+  }
+
+  #focusResetScreen .emergency-feeling-card small {
+    font-size: 15px !important;
+  }
+}
+
+
+/* EMERGENCY PORTAL — fit the full feeling screen without inner scrolling */
+#focusResetScreen.emergency-portal[open] {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: 96dvh !important;
+  overflow: visible !important;
+}
+
+#focusResetScreen.emergency-portal .emergency-portal-card {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding: clamp(24px, 3.2vh, 34px) clamp(28px, 3.5vw, 44px) !important;
+}
+
+#focusResetScreen.emergency-portal .focus-reset-header {
+  margin-bottom: 16px !important;
+}
+
+#focusResetScreen.emergency-portal .focus-reset-title {
+  margin-top: 14px !important;
+  margin-bottom: 8px !important;
+}
+
+#focusResetScreen.emergency-portal .focus-reset-subtitle {
+  margin-bottom: 20px !important;
+}
+
+#focusResetScreen .emergency-feeling-grid {
+  flex: 0 0 auto !important;
+  gap: 11px !important;
+  margin: 6px 0 18px !important;
+}
+
+#focusResetScreen .emergency-feeling-card {
+  min-height: 88px !important;
+  padding: 14px 18px !important;
+}
+
+#focusResetScreen .emergency-close-footer {
+  margin-top: 0 !important;
+  min-height: 50px !important;
+}
+
+@media (max-height: 650px) and (min-width: 681px) {
+  #focusResetScreen.emergency-portal[open] {
+    max-height: 98dvh !important;
+  }
+
+  #focusResetScreen.emergency-portal .emergency-portal-card {
+    padding-top: 18px !important;
+    padding-bottom: 18px !important;
+  }
+
+  #focusResetScreen.emergency-portal .focus-reset-header {
+    margin-bottom: 10px !important;
+  }
+
+  #focusResetScreen.emergency-portal .focus-reset-title {
+    margin-top: 8px !important;
+    font-size: 40px !important;
+  }
+
+  #focusResetScreen.emergency-portal .focus-reset-subtitle {
+    margin-bottom: 12px !important;
+  }
+
+  #focusResetScreen .emergency-feeling-grid {
+    gap: 8px !important;
+    margin-bottom: 12px !important;
+  }
+
+  #focusResetScreen .emergency-feeling-card {
+    min-height: 76px !important;
+    padding: 10px 14px !important;
+  }
+
+  #focusResetScreen .emergency-close-footer {
+    min-height: 44px !important;
+  }
+}
+
+@media (max-width: 680px) {
+  #focusResetScreen.emergency-portal[open] {
+    max-height: 96dvh !important;
+    overflow: auto !important;
+  }
+
+  #focusResetScreen.emergency-portal .emergency-portal-card {
+    overflow: visible !important;
+    padding: 20px 16px !important;
+  }
+}
+
+
+/* EMERGENCY PORTAL — balanced vertical spacing and footer placement */
+@media (min-width: 681px) {
+  #focusResetScreen.emergency-portal .emergency-portal-card {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 520px !important;
+    box-sizing: border-box !important;
+  }
+
+  #focusResetScreen .emergency-close-footer {
+    margin-top: auto !important;
+    flex: 0 0 auto !important;
+  }
+}
+
+@media (max-width: 680px) {
+  #focusResetScreen.emergency-portal .emergency-portal-card {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  #focusResetScreen .emergency-close-footer {
+    margin-top: 18px !important;
+  }
+}
+
+
+/* EMERGENCY PORTAL — taller mood cards and bottom-aligned return action */
+@media (min-width: 681px) {
+  #focusResetScreen .emergency-feeling-card {
+    min-height: 132px !important; /* 50% taller than the previous 88px cards */
+    padding-top: 22px !important;
+    padding-bottom: 22px !important;
+  }
+
+  #focusResetScreen.emergency-portal .emergency-portal-card {
+    min-height: 650px !important;
+  }
+
+  #focusResetScreen .emergency-close-footer {
+    margin-top: auto !important;
+  }
+}
+
+@media (max-width: 680px) {
+  #focusResetScreen .emergency-feeling-card {
+    min-height: 117px !important;
+    padding-top: 18px !important;
+    padding-bottom: 18px !important;
+  }
+
+  #focusResetScreen .emergency-close-footer {
+    margin-top: 22px !important;
+  }
+}
+
+
+/* EMERGENCY PORTAL — restore complete outer frame */
+#focusResetScreen.emergency-portal[open] {
+  box-sizing: border-box !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: calc(100dvh - 28px) !important;
+  overflow: visible !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  margin: 0 !important;
+}
+
+#focusResetScreen.emergency-portal .emergency-portal-card {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 650px !important;
+  max-height: none !important;
+  overflow: visible !important;
+  border: 1px solid rgba(246, 218, 199, .9) !important;
+  border-radius: 22px !important;
+  background: #100d11 !important;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .58), 0 0 32px rgba(224, 55, 91, .12) !important;
+}
+
+@media (max-width: 680px) {
+  #focusResetScreen.emergency-portal[open] {
+    max-height: calc(100dvh - 18px) !important;
+    overflow: auto !important;
+  }
+
+  #focusResetScreen.emergency-portal .emergency-portal-card {
+    min-height: 0 !important;
+    border-radius: 18px !important;
+  }
+}
+
+
+/* EMERGENCY PORTAL — recommendation screen typography matches mood screen */
+#focusResetScreen.emergency-portal .emergency-activity-view .focus-reset-title {
+  font-size: clamp(40px, 4.5vw, 54px) !important;
+  line-height: 1.15 !important;
+}
+
+#focusResetScreen.emergency-portal .emergency-activity-view .focus-reset-subtitle {
+  font-size: 18px !important;
+  line-height: 1.55 !important;
+}
+
+#focusResetScreen .emergency-back-button {
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+  margin-bottom: 16px !important;
+}
+
+#focusResetScreen .emergency-activity-card {
+  min-height: 178px !important;
+  gap: 12px !important;
+  padding: 20px !important;
+}
+
+#focusResetScreen .emergency-activity-icon {
+  font-size: 36px !important;
+  line-height: 1.2 !important;
+}
+
+#focusResetScreen .emergency-activity-name {
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  line-height: 1.35 !important;
+}
+
+#focusResetScreen .emergency-activity-description {
+  font-size: 15px !important;
+  line-height: 1.5 !important;
+}
+
+#focusResetScreen .emergency-activity-meta {
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+}
+
+#focusResetScreen .emergency-portal-note {
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+}
+
+#focusResetScreen .emergency-close-footer {
+  font-size: 16px !important;
+}
+
+@media (max-width: 680px) {
+  #focusResetScreen .emergency-activity-card {
+    min-height: 150px !important;
+    padding: 16px !important;
+  }
+
+  #focusResetScreen .emergency-activity-name {
+    font-size: 17px !important;
+  }
+
+  #focusResetScreen .emergency-activity-description {
+    font-size: 14px !important;
+  }
+
+  #focusResetScreen .emergency-activity-meta {
+    font-size: 12px !important;
+  }
+}
+
+
+/* EMERGENCY PORTAL — stronger contrast and larger supporting text */
+#focusResetScreen.emergency-portal .emergency-activity-view .focus-reset-subtitle {
+  color: rgba(255, 240, 234, .92) !important;
+  font-size: 20px !important;
+  line-height: 1.6 !important;
+}
+
+#focusResetScreen .emergency-back-button {
+  color: #ff7898 !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  line-height: 1.5 !important;
+}
+
+#focusResetScreen .emergency-activity-card {
+  min-height: 190px !important;
+  gap: 14px !important;
+  padding: 22px !important;
+}
+
+#focusResetScreen .emergency-activity-name {
+  color: #fff0e9 !important;
+  font-size: 21px !important;
+  font-weight: 800 !important;
+  line-height: 1.4 !important;
+}
+
+#focusResetScreen .emergency-activity-description {
+  color: rgba(255, 240, 234, .9) !important;
+  font-size: 18px !important;
+  font-weight: 500 !important;
+  line-height: 1.55 !important;
+}
+
+#focusResetScreen .emergency-activity-meta {
+  color: #ff7898 !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  line-height: 1.45 !important;
+}
+
+#focusResetScreen .emergency-portal-note {
+  color: rgba(255, 240, 234, .88) !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  line-height: 1.55 !important;
+}
+
+#focusResetScreen .emergency-activity-coming {
+  gap: 12px !important;
+  font-size: 16px !important;
+  color: #fff0e9 !important;
+}
+
+#focusResetScreen .emergency-activity-coming * {
+  font-size: 16px !important;
+  line-height: 1.5 !important;
+}
+
+#focusResetScreen .emergency-close-footer {
+  font-size: 17px !important;
+}
+
+@media (max-width: 680px) {
+  #focusResetScreen .emergency-activity-card {
+    min-height: 165px !important;
+    padding: 18px !important;
+  }
+
+  #focusResetScreen .emergency-activity-name {
+    font-size: 19px !important;
+  }
+
+  #focusResetScreen .emergency-activity-description {
+    font-size: 16px !important;
+  }
+
+  #focusResetScreen .emergency-activity-meta {
+    font-size: 14px !important;
+  }
+
+  #focusResetScreen .emergency-portal-note {
+    font-size: 15px !important;
+  }
+}
+
+
+
+/* =========================================
+   EMERGENCY PORTAL — mini-game picker cards
+   Match the recommendation cards on the previous screen.
+   Scoped only to the mini-game selection menu.
+   ========================================= */
+
+#focusResetScreen .emergency-activity-stage:has(.mini-game-menu) {
+  display: block !important;
+  min-height: 0 !important;
+  margin: 24px 0 18px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  text-align: left !important;
+}
+
+#focusResetScreen .emergency-activity-stage:has(.mini-game-menu) > .emergency-game-question {
+  display: none !important;
+}
+
+#focusResetScreen .mini-game-menu {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  gap: 14px !important;
+  width: 100% !important;
+}
+
+#focusResetScreen .mini-game-choice {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 178px !important;
+  margin: 0 !important;
+  padding: 20px !important;
+  border: 1px solid rgba(225, 67, 105, .28) !important;
+  border-radius: 16px !important;
+  background: #21131b !important;
+  color: #fff0e9 !important;
+  box-shadow: none !important;
+  text-align: left !important;
+  white-space: normal !important;
+  font: inherit !important;
+  cursor: pointer !important;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease !important;
+}
+
+#focusResetScreen .mini-game-choice:hover {
+  transform: translateY(-3px) !important;
+  border-color: #ed5a7c !important;
+  background: #21131b !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .18) !important;
+}
+
+#focusResetScreen .mini-game-choice:focus-visible {
+  outline: 2px solid #ed5a7c !important;
+  outline-offset: 3px !important;
+}
+
+#focusResetScreen .mini-game-choice-icon {
+  display: block !important;
+  margin: 0 0 2px !important;
+  font-size: 32px !important;
+  line-height: 1.2 !important;
+}
+
+#focusResetScreen .mini-game-choice strong {
+  display: block !important;
+  color: #fff0e9 !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  line-height: 1.35 !important;
+}
+
+#focusResetScreen .mini-game-choice small {
+  display: block !important;
+  color: rgba(255, 240, 234, .9) !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  line-height: 1.5 !important;
+}
+
+@media (max-width: 680px) {
+  #focusResetScreen .mini-game-menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  #focusResetScreen .mini-game-choice {
+    min-height: 150px !important;
+    padding: 16px !important;
+  }
+
+  #focusResetScreen .mini-game-choice strong {
+    font-size: 17px !important;
+  }
+
+  #focusResetScreen .mini-game-choice small {
+    font-size: 14px !important;
+  }
+}
+
+@media (max-width: 390px) {
+  #focusResetScreen .mini-game-menu {
+    grid-template-columns: 1fr !important;
+  }
+
+  #focusResetScreen .mini-game-choice {
+    min-height: 125px !important;
+  }
+}
+
+/* Emergency Portal — centered, natural height, no scrollbar */
+
+#focusResetScreen.emergency-portal[open] {
+    position: fixed !important;
+
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+
+    transform: translate(-50%, -50%) !important;
+    translate: none !important;
+
+    margin: 0 !important;
+
+    width: min(1120px, calc(100vw - 40px)) !important;
+
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+
+    overflow: visible !important;
+}
+
+#focusResetScreen.emergency-portal .emergency-portal-card {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+
+    overflow: visible !important;
+}
+
+
+/* FRIEND PROFILE — USE THE ACTIVE THEME PALETTE */
+.friends-profile-back {
+    background: var(--card-bg, rgba(20, 30, 38, .7));
+    border-color: var(--panel-border, rgba(255, 255, 255, .25));
+    color: var(--text-color, #f4f7fb);
+}
+
+.friends-profile-back:hover {
+    background: var(--card-hover, var(--card-bg, rgba(20, 30, 38, .85)));
+    border-color: var(--theme-accent, var(--panel-border, #8ca98c));
+}
+
+.friends-profile-card {
+    background: var(--panel-bg, rgba(20, 30, 38, .72));
+    border-color: var(--panel-border, rgba(255, 255, 255, .25));
+    color: var(--text-color, #f4f7fb);
+}
+
+.friends-profile-avatar {
+    border-color: var(--theme-accent, var(--panel-border, #8ca98c));
+    background: var(--card-bg, rgba(255, 255, 255, .08));
+    box-shadow: 0 0 22px var(--card-hover, rgba(140, 169, 140, .25));
+}
+
+.friends-profile-username {
+    color: var(--text-color, #f4f7fb);
+}
+
+.friends-profile-stat {
+    background: var(--card-bg, rgba(255, 255, 255, .06));
+    border-color: var(--panel-border, rgba(255, 255, 255, .25));
+}
+
+.friends-profile-stat strong {
+    color: var(--theme-accent, var(--text-color, #f4f7fb));
+}
+
+.friends-profile-stat small {
+    color: var(--text-muted, var(--text-color, #cbd5e1));
 }

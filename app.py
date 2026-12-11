@@ -5,8 +5,11 @@ import os
 from dotenv import load_dotenv
 from database.db import init_db
 from extensions import oauth
+from flask_wtf.csrf import CSRFProtect
+from logging_config import configure_logging
 
 load_dotenv()
+configure_logging()
 
 try:
     Flask = importlib.import_module("flask").Flask
@@ -29,6 +32,7 @@ from routes.achievements import achievements_bp
 
 
 app = Flask(__name__)
+csrf = CSRFProtect()
 
 # Flask session security
 app.config["SECRET_KEY"] = os.getenv("FLASK_SECRET_KEY")
@@ -41,7 +45,12 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=os.getenv("SESSION_COOKIE_SECURE", "0").lower() in {"1", "true", "yes"},
     PERMANENT_SESSION_LIFETIME=60 * 60 * 24 * 30,
+    WTF_CSRF_ENABLED=True,
+    WTF_CSRF_CHECK_DEFAULT=True,
 )
+
+# Protect every state-changing request (POST/PUT/PATCH/DELETE) with a CSRF token.
+csrf.init_app(app)
 
 oauth.init_app(app)
 

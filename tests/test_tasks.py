@@ -4,6 +4,18 @@ import database.db as db_module
 from concurrent.futures import ThreadPoolExecutor
 
 
+def seed_achievement(achievement_id):
+    conn = get_db()
+    try:
+        conn.execute(
+            "INSERT OR IGNORE INTO user_achievements (user_data_id, achievement_id) VALUES (1, ?)",
+            (achievement_id,),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
 def test_task_catalog(client):
     response = client.get("/api/tasks")
 
@@ -34,6 +46,7 @@ def test_task_recommendation(client):
 
 
 def test_task_completion(client):
+    seed_achievement("timekeeper")
     # Görevi tamamla
     response = client.post(
         "/api/tasks/complete",
@@ -67,6 +80,7 @@ def test_task_completion(client):
 
 
 def test_repeated_task_completion_does_not_award_xp(client):
+    seed_achievement("timekeeper")
     first = client.post("/api/tasks/complete", json={"task_id": "MR01"})
     second = client.post("/api/tasks/complete", json={"task_id": "MR01"})
 
@@ -90,6 +104,7 @@ def test_repeated_task_completion_does_not_award_xp(client):
 
 
 def test_concurrent_task_completion_awards_xp_once(client):
+    seed_achievement("timekeeper")
     def complete_once():
         with client.application.test_client() as concurrent_client:
             return concurrent_client.post(
@@ -124,7 +139,7 @@ def test_task_completion_unique_constraint_exists(client):
                 columns = conn.execute(
                     f"PRAGMA index_info('{index['name']}')"
                 ).fetchall()
-                if [column["name"] for column in columns] == ["task_id"]:
+                if [column["name"] for column in columns] == ["user_data_id", "task_id"]:
                     unique_task_id = True
         assert unique_task_id
     finally:
@@ -171,8 +186,12 @@ def test_init_db_preserves_balance_and_archives_legacy_duplicates(tmp_path, monk
             "SELECT COUNT(*) FROM task_completion_legacy_duplicates"
         ).fetchall() == [(2,), (1,)]
         indexes = conn.execute("PRAGMA index_list(task_completions)").fetchall()
-        unique_index = next(row for row in indexes if row[1] == "idx_task_completions_task_id")
+        unique_index = next(row for row in indexes if row[1] == "idx_task_completions_user_task")
         assert unique_index[2] == 1
+        columns = conn.execute(
+            "PRAGMA index_info('idx_task_completions_user_task')"
+        ).fetchall()
+        assert [row[2] for row in columns] == ["user_data_id", "task_id"]
     finally:
         conn.close()
 

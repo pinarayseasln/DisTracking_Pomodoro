@@ -11,7 +11,10 @@ from models.task_model import complete_task as complete_task_model
 from models.auth_helpers import get_current_user_data_id, auth_required_response
 
 from task_library import CATEGORIES, get_catalog, get_task
-from task_strategies import TaskRecommendationContext
+from task_strategies import (
+    TaskRecommendationContext,
+    TaskRecommendationStrategyFactory,
+)
 
 
 tasks_bp = Blueprint("tasks", __name__)
@@ -158,13 +161,15 @@ def recommend_task():
     payload = request.get_json(silent=True) or {}
 
     need = payload.get("need")
-    context = TaskRecommendationContext.for_need(need)
+    strategy = TaskRecommendationStrategyFactory.create(need)
 
-    if context is None:
+    if strategy is None:
         return jsonify({
             "success": False,
             "error": "Choose a valid focus state."
         }), 400
+
+    context = TaskRecommendationContext(strategy)
 
     try:
         max_duration = max(

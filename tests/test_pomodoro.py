@@ -16,6 +16,18 @@ class Clock:
         self.now += seconds
 
 
+def seed_achievement(achievement_id):
+    conn = get_db()
+    try:
+        conn.execute(
+            "INSERT OR IGNORE INTO user_achievements (user_data_id, achievement_id) VALUES (1, ?)",
+            (achievement_id,),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
 def start_focus(client, quest_id=None):
     response = client.post("/api/pomodoro/start", json={
         "mode": "focus",
@@ -67,6 +79,7 @@ def test_client_supplied_focus_minutes_cannot_award_xp(client):
 def test_pause_excludes_time_and_resume_continues_from_remaining(client, monkeypatch):
     clock = Clock()
     monkeypatch.setattr(pomodoro_model.time, "time", clock.time)
+    seed_achievement("phoenix")
     session = start_focus(client)
     advance_session(client, clock, session["id"], 20)
 
@@ -90,7 +103,7 @@ def test_pause_excludes_time_and_resume_continues_from_remaining(client, monkeyp
         "/api/pomodoro/complete", json={"session_id": session["id"]}
     )
     assert completed.status_code == 200
-    assert completed.json["earned_points"] == 1
+    assert completed.json["earned_points"] == 2
 
 
 def test_browser_close_pause_and_page_refresh_restore_session(client, monkeypatch):
@@ -161,6 +174,7 @@ def test_reset_cancels_session_without_xp(client, monkeypatch):
 def test_repeated_completion_cannot_award_twice(client, monkeypatch):
     clock = Clock()
     monkeypatch.setattr(pomodoro_model.time, "time", clock.time)
+    seed_achievement("phoenix")
     before = get_user_data()
     session = start_focus(client)
     advance_session(client, clock, session["id"], 60)
@@ -172,12 +186,13 @@ def test_repeated_completion_cannot_award_twice(client, monkeypatch):
     )
     assert first.status_code == 200
     assert second.status_code == 409
-    assert get_user_data()["points"] == before["points"] + 1
+    assert get_user_data()["points"] == before["points"] + 2
 
 
 def test_concurrent_completion_awards_focus_xp_once(client, monkeypatch):
     clock = Clock()
     monkeypatch.setattr(pomodoro_model.time, "time", clock.time)
+    seed_achievement("phoenix")
     before = get_user_data()
     session = start_focus(client)
     advance_session(client, clock, session["id"], 60)
@@ -191,40 +206,23 @@ def test_concurrent_completion_awards_focus_xp_once(client, monkeypatch):
     with ThreadPoolExecutor(max_workers=2) as executor:
         responses = list(executor.map(complete_once, range(2)))
     assert sorted(response.status_code for response in responses) == [200, 409]
-    assert sum(response.json.get("earned_points", 0) for response in responses) == 1
-    assert get_user_data()["points"] == before["points"] + 1
+    assert sum(response.json.get("earned_points", 0) for response in responses) == 2
+    assert get_user_data()["points"] == before["points"] + 2
 
 
-def test_quest_progress_updates_only_for_completed_focus_session(client, monkeypatch):
+def test_quest_link_is_disabled_for_focus_sessions(client, monkeypatch):
     clock = Clock()
     monkeypatch.setattr(pomodoro_model.time, "time", clock.time)
-    quest_response = client.post("/api/quests", json={
-        "task_text": "Finish a chapter",
-        "category": "study",
-        "required_pomodoros": 1,
-    })
-    quest_id = quest_response.json["quest_id"]
-
-    early_session = start_focus(client, quest_id)
-    early = client.post(
-        "/api/pomodoro/complete", json={"session_id": early_session["id"]}
-    )
-    assert early.status_code == 409
-    quest = client.get("/api/quests").json["quests"][0]
-    assert quest["completed_pomodoros"] == 0
-    client.post("/api/pomodoro/reset", json={"session_id": early_session["id"]})
-
-    completed_session = start_focus(client, quest_id)
-    advance_session(client, clock, completed_session["id"], 60)
-    completed = client.post(
-        "/api/pomodoro/complete", json={"session_id": completed_session["id"]}
-    )
-    assert completed.status_code == 200
-    assert completed.json["quest_id"] == quest_id
-    assert completed.json["quest_progress"] == 1
-    assert completed.json["quest_reward"] == 10
-    quest = client.get("/api/quests").json["quests"][0]
-    assert quest["completed_pomodoros"] == 1
+    session = start_focus(client, quest_id=1234)
+    assert session["quest_id"] is None
+    conn = get_db()
+    try:
+        stored = conn.execute(
+            "SELECT quest_id FROM pomodoro_sessions WHERE id = ?", (session["id"],)
+        ).fetchone()
+        assert stored["quest_id"] is None
+    finally:
+        conn.close()
 
 
 def test_break_sessions_never_award_xp_or_quest_progress(client, monkeypatch):
@@ -245,11 +243,12 @@ def test_break_sessions_never_award_xp_or_quest_progress(client, monkeypatch):
     assert get_user_data()["points"] == before["points"]
 
 
-def test_start_rejects_invalid_quest(client):
+def test_start_ignores_quest_id_while_quest_link_is_disabled(client):
     response = client.post("/api/pomodoro/start", json={
         "mode": "focus", "duration_seconds": 60, "quest_id": 999999,
     })
-    assert response.status_code == 404
+    assert response.status_code == 201
+    assert response.json["session"]["quest_id"] is None
 
 
 def test_session_is_persisted_in_database(client, monkeypatch):

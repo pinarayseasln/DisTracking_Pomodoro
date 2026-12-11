@@ -10,6 +10,7 @@ const cityOverlay = document.getElementById("cityOverlay");
 const cityPreviewImage = document.querySelector(".city-preview-cover");
 const activeCityNameLabel = document.getElementById("activeCityName");
 const cityAssetBase = new URL(".", cityMapImage.src);
+const cityRootAssetBase = new URL("../", cityAssetBase);
 const cityOptions = {
     "Green Valley": { image: "stage_01.png", frame: "city_frame_ivy.png" },
     "Crystal Village": { image: "Cyristal_Village_HD.png", frame: "cyristal_village_transparent.png" },
@@ -19,8 +20,8 @@ const cityOptions = {
 
 
 
-function cityAsset(filename) {
-    return new URL(encodeURIComponent(filename), cityAssetBase).href;
+function cityAsset(filename, base = cityRootAssetBase) {
+    return new URL(encodeURIComponent(filename), base).href;
 }
 
 let activeCityName = "Green Valley";
@@ -28,8 +29,11 @@ let activeCityName = "Green Valley";
 function applyCity(name, { open = false, persist = false } = {}) {
     const city = cityOptions[name] ? name : "Green Valley";
     const assets = cityOptions[city];
-    const image = cityAsset(assets.image);
-    const frame = cityAsset(assets.frame);
+    const image = cityAsset(
+        assets.image,
+        city === "Green Valley" ? cityAssetBase : cityRootAssetBase
+    );
+    const frame = cityAsset(assets.frame, cityRootAssetBase);
 
     activeCityName = city;
     cityIslandName.textContent = city;
